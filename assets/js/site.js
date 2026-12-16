@@ -17,11 +17,8 @@
   }, { passive: true });
 
   async function type(el) {
-    const text = el.textContent;
     const speed = Number(el.dataset.speed) || 40;
-    el.textContent = '';
-    el.classList.add('on');
-    for (const ch of text) {
+    for (const ch of el.dataset.text) {
       el.textContent += ch;
       await wait(speed + Math.random() * speed * .8);
     }
@@ -55,6 +52,12 @@
     const mol = document.querySelector('svg.mol');
     if (mol) molecule(mol);
     const typed = [...document.querySelectorAll('[data-type]')];
+    // Empty every typed element up front, so a cursor sits right after its prompt instead of after blank space.
+    for (const el of typed) {
+      el.dataset.text = el.textContent;
+      el.textContent = '';
+      el.classList.add('on');
+    }
     for (const [i, el] of typed.entries()) {
       if (i) await wait(500);
       await type(el);

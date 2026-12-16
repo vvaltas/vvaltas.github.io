@@ -67,6 +67,7 @@ svg.mol{width:100%;max-width:24rem;height:auto;margin:auto;display:block;color:v
 section{padding:3rem 0;border-top:1px solid var(--line)}
 .prompt{font:400 1rem/1.6 var(--mono);letter-spacing:normal;color:var(--mute);margin-bottom:1.5rem;min-height:1.6em;overflow-wrap:anywhere}
 .prompt .ps{color:var(--mint)}
+.prompt .cmd{display:inline-block}
 .cursor{display:inline-block;width:.6em;height:1.15em;background:var(--mint);vertical-align:-.2em;margin-left:.15em;animation:blink 1.05s step-end infinite}
 @keyframes blink{50%{opacity:0}}
 .term-out{font:400 .95rem var(--mono);color:var(--mute)}
@@ -128,7 +129,7 @@ button.primary{font:500 .95rem var(--mono);color:var(--bg);background:var(--mint
   section{padding:2.5rem 0}
   .card{padding:1.25rem}
 }
-@media (max-width:25rem){
+@media (max-width:23rem){
   nav.site .home span{display:none}
 }
 

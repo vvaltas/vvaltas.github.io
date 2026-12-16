@@ -64,7 +64,7 @@ Write in sentence case. Prompts and nav are lowercase, like real shell commands.
 - Card grid: 2 columns, 1rem gap.
 - **Breakpoints:**
   - `48rem`: one column everywhere. The molecule sits under the text, max 17rem wide.
-  - `25rem`: the home link shortens to `~/` so the nav fits on one line.
+  - `23rem` (368px): the home link shortens to `~/` so the nav fits on one line.
 
 ## Components
 

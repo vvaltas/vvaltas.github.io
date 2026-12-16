@@ -300,6 +300,22 @@ def test_template_exists():
     assert "<!-- TOOL:" in text, "template has no <!-- TOOL: --> edit markers"
 
 
+# ---------------- Task 6 (found in phone screenshots) ----------------
+
+def test_prompt_command_kept_together():
+    """A long command like `cat where-im-headed.txt` must move to its own line, not split at a hyphen."""
+    assert any(sel == ".prompt .cmd" and "display:inline-block" in d for sel, d, ctx in css_rules()), \
+        ".prompt .cmd must be inline-block"
+
+
+def test_short_home_only_on_small_phones():
+    """~/valtas.dev fits at 375-390px; only shorten it below that."""
+    ctxs = [ctx for sel, d, ctx in css_rules() if sel == "nav.site .home span" and "display:none" in d]
+    assert ctxs, "no rule shortens the home link"
+    rem = float(re.search(r"max-width:\s*([\d.]+)rem", ctxs[0]).group(1))
+    assert rem * 16 < 375, f"home link shortens below {rem * 16:.0f}px, should be under 375px"
+
+
 # ---------------- runner ----------------
 
 def main():
