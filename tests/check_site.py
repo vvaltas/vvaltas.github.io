@@ -356,6 +356,85 @@ def test_script_fallback():
         assert "dataset.motion" in text, f"{p.relative_to(ROOT)}: no timeout fallback for a site.js that never runs"
 
 
+# ---------------- screen readers ----------------
+
+VOID = {"meta", "link", "input", "br", "img", "hr", "source", "area", "base", "col", "embed", "wbr"}
+
+
+class A11y(HTMLParser):
+    """Tracks, for every element, whether it sits inside aria-hidden="true", and collects .sr-only text per heading."""
+
+    def __init__(self, text):
+        super().__init__()
+        self.stack = []          # (tag, attrs, hidden)
+        self.elements = []       # (tag, attrs, hidden)
+        self.headings = []       # dicts: tag, attrs, sr_text
+        self.feed(text)
+
+    def handle_starttag(self, tag, attrs):
+        a = {k: (v or "") for k, v in attrs}
+        hidden = (self.stack[-1][2] if self.stack else False) or a.get("aria-hidden") == "true"
+        self.elements.append((tag, a, hidden))
+        if tag in ("h1", "h2") and "prompt" in a.get("class", "").split():
+            self.headings.append({"tag": tag, "attrs": a, "sr_text": ""})
+        if tag not in VOID:
+            self.stack.append((tag, a, hidden))
+
+    def handle_startendtag(self, tag, attrs):
+        a = {k: (v or "") for k, v in attrs}
+        hidden = (self.stack[-1][2] if self.stack else False) or a.get("aria-hidden") == "true"
+        self.elements.append((tag, a, hidden))
+
+    def handle_endtag(self, tag):
+        while self.stack:
+            if self.stack.pop()[0] == tag:
+                break
+
+    def handle_data(self, data):
+        in_heading = any(t in ("h1", "h2") and "prompt" in at.get("class", "").split() for t, at, _ in self.stack)
+        in_sr = any("sr-only" in at.get("class", "").split() for _, at, _ in self.stack)
+        if in_heading and in_sr and self.headings:
+            self.headings[-1]["sr_text"] += data
+
+
+def a11y_pages():
+    return published("*.html") + [ROOT / "tools/_template/index.html"]
+
+
+def test_home_link_named():
+    for p in a11y_pages():
+        for tag, a, _ in A11y(p.read_text(encoding="utf-8")).elements:
+            if tag == "a" and "home" in a.get("class", "").split():
+                assert "home" in a.get("aria-label", "").lower(), f"{p.relative_to(ROOT)}: home link has no aria-label (reads as '~/')"
+
+
+def test_terminal_text_hidden_from_screen_readers():
+    """Prompts, typed text and the cursor are decoration: screen readers get plain text instead."""
+    for p in a11y_pages():
+        for tag, a, hidden in A11y(p.read_text(encoding="utf-8")).elements:
+            cls = a.get("class", "").split()
+            if {"ps", "cmd", "cursor"} & set(cls) or "data-type" in a:
+                assert hidden, f"{p.relative_to(ROOT)}: <{tag} class={a.get('class')!r}> is read aloud; wrap it in aria-hidden"
+
+
+def test_prompt_headings_have_names():
+    for p in a11y_pages():
+        heads = A11y(p.read_text(encoding="utf-8")).headings
+        assert heads, f"{p.relative_to(ROOT)}: no prompt heading"
+        for h in heads:
+            assert h["sr_text"].strip(), f"{p.relative_to(ROOT)}: a prompt heading has no .sr-only name"
+
+
+def test_sr_only_defined():
+    rule = [d for s, d, ctx in css_rules() if s == ".sr-only"]
+    assert rule and "position:absolute" in rule[0] and "clip" in rule[0], ".sr-only must visually hide but keep text readable"
+
+
+def test_nav_hint_silent():
+    rule = [d for s, d, ctx in css_rules() if s == "nav.site .links a::before"]
+    assert rule and 'content:"./"/""' in rule[0], 'the ./ hover hint needs empty alt text: content:"./" / ""'
+
+
 # ---------------- runner ----------------
 
 def main():

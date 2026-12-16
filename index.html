@@ -24,11 +24,11 @@
 <body>
 <div class="wrap">
 
-<nav class="site"><a class="home" href="/">~/<span>valtas.dev</span></a><div class="links"><a href="#projects">projects</a><a href="#about">about</a><a href="#contact">contact</a></div></nav>
+<nav class="site"><a class="home" href="/" aria-label="valtas.dev home">~/<span>valtas.dev</span></a><div class="links"><a href="#projects">projects</a><a href="#about">about</a><a href="#contact">contact</a></div></nav>
 
 <header class="hero">
   <div>
-    <p class="eyebrow" data-type data-speed="38">// computational chemistry</p>
+    <p class="eyebrow"><span class="sr-only">Computational chemistry</span><span aria-hidden="true" data-type data-speed="38">// computational chemistry</span></p>
     <h1>Vasili Valtas</h1>
     <p class="lede">I’m a senior chemistry student at Binghamton University. I use quantum chemistry and machine-learned potentials to study how catalysts work.</p>
   </div>
@@ -53,7 +53,7 @@
 
 <main>
 <section id="projects">
-  <h2 class="prompt"><span class="ps">vasili@valtas:~$</span> <span class="cmd" data-type data-speed="85">ls projects/</span><span class="cursor" aria-hidden="true"></span></h2>
+  <h2 class="prompt"><span class="sr-only">Projects</span><span aria-hidden="true"><span class="ps">vasili@valtas:~$</span> <span class="cmd" data-type data-speed="85">ls projects/</span><span class="cursor"></span></span></h2>
   <div class="grid" data-stagger>
     <div class="card">
       <span class="tag">research</span>
@@ -87,12 +87,12 @@
 </section>
 
 <section id="about" class="about">
-  <h2 class="prompt"><span class="ps">vasili@valtas:~$</span> <span class="cmd">cat where-im-headed.txt</span></h2>
+  <h2 class="prompt"><span class="sr-only">Where I’m headed</span><span aria-hidden="true"><span class="ps">vasili@valtas:~$</span> <span class="cmd">cat where-im-headed.txt</span></span></h2>
   <p>I want to discover catalysts, molecules and materials that are useful to people, with AI as a central part of how the research gets done. I graduate in May 2027.</p>
 </section>
 </main>
 
-<footer class="site" id="contact"><span class="ps">$</span> mail <a href="mailto:vasili@valtas.dev">vasili@valtas.dev</a></footer>
+<footer class="site" id="contact"><span aria-hidden="true"><span class="ps">$</span> mail </span><span class="sr-only">Email: </span><a href="mailto:vasili@valtas.dev">vasili@valtas.dev</a></footer>
 
 </div>
 </body>

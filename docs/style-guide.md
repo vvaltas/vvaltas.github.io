@@ -69,13 +69,14 @@ Write in sentence case. Prompts and nav are lowercase, like real shell commands.
 ## Components
 
 ### Nav
-`~/valtas.dev` on the left goes to the home page. Links on the right: `projects`, `about`, `contact`. On hover a link turns `--ink`, and a mint `./` fades in before it. There's a 1px `--line` rule under the nav. The same nav appears on every page; on tool pages the home link still reads `~/valtas.dev`.
+`~/valtas.dev` on the left goes to the home page; it carries `aria-label="valtas.dev home"` because it shortens to `~/` on small phones. Links on the right: `projects`, `about`, `contact`. On hover a link turns `--ink`, and a mint `./` fades in before it. There's a 1px `--line` rule under the nav. The same nav appears on every page; on tool pages the home link still reads `~/valtas.dev`.
 
 ### Prompt heading
 ```html
-<h2 class="prompt"><span class="ps">vasili@valtas:~$</span> ls projects/<span class="cursor" aria-hidden="true"></span></h2>
+<h2 class="prompt"><span class="sr-only">Projects</span><span aria-hidden="true"><span class="ps">vasili@valtas:~$</span> <span class="cmd">ls projects/</span><span class="cursor"></span></span></h2>
 ```
-- It is a real `h2`, so screen readers and search engines see a section heading.
+- **Screen readers hear the plain name, not the terminal.** The `.sr-only` span holds a normal heading ("Projects"). Everything terminal-looking (the prompt, the command, the cursor) sits inside `aria-hidden="true"`. This keeps headings readable and stable while text types. The same rule applies to the eyebrow, the footer's `$ mail`, and any typed text: decoration is hidden, and a plain `.sr-only` equivalent is provided.
+- It is a real `h2` (or `h1` on a page whose only heading it is), so screen readers and search engines see a section heading.
 - `.ps` is mint and the command is `--mute`.
 - The `.cursor` block is 0.6em × 1.15em, mint, and blinks on a 1.05s `step-end` loop.
 - **Only one cursor per page.** It sits on the most important prompt: `ls projects/` on the home page, and the tool's own prompt on a tool page.
