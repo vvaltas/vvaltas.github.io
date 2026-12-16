@@ -85,6 +85,8 @@ URL = re.compile(r"https?://[^\s\"')<>]+")
 def test_no_third_party():
     for p in published("*.html") + published("*.css") + published("*.js"):
         for url in URL.findall(p.read_text(encoding="utf-8")):
+            if url.startswith("http://www.w3.org/"):
+                continue  # XML namespace identifiers, never fetched
             host = urlparse(url).hostname
             assert host == "valtas.dev", f"{p.relative_to(ROOT)}: third-party URL {url}"
 
@@ -174,6 +176,32 @@ def test_hover_guarded():
     for sel, decls, ctx in css_rules():
         if ":hover" in sel:
             assert re.sub(r"\s", "", ctx) == "@media(hover:hover)", f"{sel!r} hover not inside @media (hover:hover)"
+
+
+# ---------------- Task 3 ----------------
+
+def js():
+    return (ROOT / "assets/js/site.js").read_text(encoding="utf-8")
+
+
+def test_js_syntax():
+    src = js()
+    node = shutil.which("node")
+    if not node:
+        print("  note: node not found, test_js_syntax only checked the file exists")
+        return
+    r = subprocess.run([node, "--check", str(ROOT / "assets/js/site.js")], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr.strip()
+    assert src.strip(), "site.js is empty"
+
+
+def test_js_mouse_only():
+    src = js()
+    assert "pointerType" in src and "'mouse'" in src, "grid glow must be limited to mouse pointers"
+
+
+def test_js_reduced_motion():
+    assert "prefers-reduced-motion" in js(), "site.js must respect prefers-reduced-motion"
 
 
 # ---------------- runner ----------------
