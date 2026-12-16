@@ -154,3 +154,4 @@ Every page links `site.css` and `site.js`. A tool may add its own `tool.js` in i
 2. Set the `<title>`, the description, and the prompt (`vasili@valtas:~$ ./<name>`).
 3. Build the tool from the form and card components above.
 4. On the home page, add a card to the `ls projects/` grid with the tag `tool` and a link to the tool. Remove the `tools/` empty-state card once the first tool exists.
+5. Add the tool's URL to `sitemap.xml` (with today's date as `lastmod`), and update the home page's `lastmod` too.

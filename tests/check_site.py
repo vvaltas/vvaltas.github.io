@@ -435,6 +435,69 @@ def test_nav_hint_silent():
     assert rule and 'content:"./"/""' in rule[0], 'the ./ hover hint needs empty alt text: content:"./" / ""'
 
 
+# ---------------- molecule chemistry ----------------
+
+def molecule_bonds(path):
+    """Read the CoPc bond path: returns (atoms, sigma bonds, double bonds) in the path's own coordinates.
+    Sigma bonds join two atoms (points shared by 2+ segments). Any other segment is a double bond's second
+    line, matched to the sigma bond it runs parallel to (nearest midpoint)."""
+    text = path.read_text(encoding="utf-8")
+    d = re.search(r'<path class="bonds" d="([^"]+)"', text).group(1)
+    segs = [tuple(round(v, 1) for v in map(float, re.findall(r"-?[\d.]+", m))) for m in re.findall(r"M[^M]+", d)]
+    pts = {}
+    for x1, y1, x2, y2 in segs:
+        for pt in ((x1, y1), (x2, y2)):
+            pts[pt] = pts.get(pt, 0) + 1
+    atoms = {pt for pt, n in pts.items() if n >= 2}
+    sigma, extra = [], []
+    for x1, y1, x2, y2 in segs:
+        (sigma if (x1, y1) in atoms and (x2, y2) in atoms else extra).append(((x1, y1), (x2, y2)))
+    mid = lambda b: ((b[0][0] + b[1][0]) / 2, (b[0][1] + b[1][1]) / 2)
+    doubles = []
+    for line in extra:
+        m = mid(line)
+        doubles.append(min(sigma, key=lambda b: (mid(b)[0] - m[0]) ** 2 + (mid(b)[1] - m[1]) ** 2))
+    return atoms, sigma, doubles
+
+
+def test_molecule_is_valid_kekule():
+    """Cobalt phthalocyanine: each C and each meso N has exactly one double bond; exactly two of the
+    four inner (pyrrole) N carry one (the other two are the anionic N bound to Co)."""
+    atoms, sigma, doubles = molecule_bonds(ROOT / "index.html")
+    assert len(atoms) == 40 and len(sigma) == 48, f"expected the 40-atom, 48-bond Pc ligand, got {len(atoms)}/{len(sigma)}"
+    pyrrole_n = {(65.3, 0.0), (-65.3, 0.0), (0.0, 65.3), (0.0, -65.3)}
+    count = {a: 0 for a in atoms}
+    for a, b in doubles:
+        count[a] += 1
+        count[b] += 1
+    for a, n in count.items():
+        if a in pyrrole_n:
+            assert n <= 1, f"pyrrole N {a} has {n} double bonds"
+        else:
+            assert n == 1, f"atom {a} has {n} double bonds, needs exactly 1"
+    assert sum(count[a] for a in pyrrole_n) == 2, "exactly two pyrrole N should carry a C=N double bond"
+
+
+# ---------------- search engines ----------------
+
+def test_sitemap():
+    import xml.etree.ElementTree as ET
+    root = ET.parse(ROOT / "sitemap.xml").getroot()
+    ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+    locs = [e.text for e in root.findall("s:url/s:loc", ns)]
+    assert locs == ["https://valtas.dev/"], f"sitemap should list the home page only for now, got {locs}"
+    for url in root.findall("s:url", ns):
+        lastmod = url.find("s:lastmod", ns)
+        assert lastmod is not None and re.fullmatch(r"\d{4}-\d{2}-\d{2}", lastmod.text), "each url needs a YYYY-MM-DD lastmod"
+
+
+def test_robots():
+    text = (ROOT / "robots.txt").read_text()
+    assert "Sitemap: https://valtas.dev/sitemap.xml" in text, "robots.txt must point at the sitemap"
+    assert re.search(r"^User-agent: \*$", text, re.M) and not re.search(r"^Disallow: /\s*$", text, re.M), \
+        "robots.txt must not block the site"
+
+
 # ---------------- runner ----------------
 
 def main():

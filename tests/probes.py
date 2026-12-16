@@ -38,9 +38,9 @@ PROBES = {
         "!document.documentElement.classList.contains('js') && $$('.grid .card').every(visible) && visible($('.eyebrow')) ? '' : 'content left hidden when site.js fails'"),
     # Regression: finished animation shows everything.
     "motion-done-390": ("/", "", 390, FAST, None,
-        "document.documentElement.classList.contains('js') && $$('.card.in').length===5 && $$('.mol .bond').length===48 && $('.cmd').textContent==='ls projects/' ? '' : 'animation did not finish cleanly'"),
+        "document.documentElement.classList.contains('js') && $$('.card.in').length===5 && $$('.mol .bond').length===$('.mol .bonds').getAttribute('d').match(/M/g).length && $('.cmd').textContent==='ls projects/' ? '' : 'animation did not finish cleanly'"),
     "motion-done-1280": ("/", "", 1280, FAST, None,
-        "$$('.card.in').length===5 && $$('.mol .bond').length===48 ? '' : 'animation did not finish cleanly'"),
+        "$$('.card.in').length===5 && $$('.mol .bond').length===$('.mol .bonds').getAttribute('d').match(/M/g).length ? '' : 'animation did not finish cleanly'"),
     # Regression: before typing, the cursor sits right after the prompt, not after a blank gap.
     "cursor-start": ("/", "", 1280, FROZEN, None,
         "($('#projects .cursor').getBoundingClientRect().left - $('#projects .ps').getBoundingClientRect().right) < 20 ? '' : 'gap between prompt and cursor'"),
