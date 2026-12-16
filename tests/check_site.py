@@ -204,6 +204,80 @@ def test_js_reduced_motion():
     assert "prefers-reduced-motion" in js(), "site.js must respect prefers-reduced-motion"
 
 
+# ---------------- Task 4 ----------------
+
+def test_pages_link_shared_assets():
+    for p in published("*.html"):
+        tags = page(p).tags
+        assert any(t == "link" and a.get("rel") == "stylesheet" and a.get("href") == "/assets/css/site.css" for t, a in tags), \
+            f"{p.relative_to(ROOT)} does not link /assets/css/site.css"
+        assert any(t == "script" and a.get("src") == "/assets/js/site.js" and "defer" in a for t, a in tags), \
+            f"{p.relative_to(ROOT)} does not load /assets/js/site.js with defer"
+
+
+def test_one_cursor():
+    for p in published("*.html"):
+        pg = page(p)
+        n = sum("cursor" in pg.classes(a) for _, a in pg.tags)
+        assert n == 1, f"{p.relative_to(ROOT)} has {n} cursors, needs exactly 1"
+
+
+class Cards(HTMLParser):
+    """Records, for each .card, its tag and whether an .arrow sits inside it."""
+
+    def __init__(self, text):
+        super().__init__()
+        self.stack, self.cards = [], []
+        self.feed(text)
+
+    def handle_starttag(self, tag, attrs):
+        cls = dict(attrs).get("class", "") or ""
+        if "card" in cls.split():
+            self.cards.append({"tag": tag, "arrow": False})
+            self.stack.append((tag, len(self.cards) - 1))
+        elif self.stack:
+            self.stack.append((tag, None))
+            if "arrow" in cls.split():
+                card = next(i for _, i in reversed(self.stack) if i is not None)
+                self.cards[card]["arrow"] = True
+
+    def handle_endtag(self, tag):
+        while self.stack:
+            t, _ = self.stack.pop()
+            if t == tag:
+                break
+
+
+def test_cards():
+    for p in published("*.html"):
+        for c in Cards(p.read_text(encoding="utf-8")).cards:
+            if c["tag"] == "a":
+                assert c["arrow"], f"{p.relative_to(ROOT)}: a linked card has no arrow"
+            else:
+                assert not c["arrow"], f"{p.relative_to(ROOT)}: a card that links nowhere shows an arrow"
+
+
+def test_home_content():
+    text = (ROOT / "index.html").read_text(encoding="utf-8")
+    for needle in ("Vasili Valtas", "Prof. Julien Panetier", "on a team", "mailto:vasili@valtas.dev",
+                   '<link rel="canonical" href="https://valtas.dev/">'):
+        assert needle in text, f"index.html is missing {needle!r}"
+    tags = page(ROOT / "index.html").tags
+    hrefs = {a.get("href") for _, a in tags}
+    ids = {a.get("id") for _, a in tags}
+    for name in ("projects", "about", "contact"):
+        assert f"#{name}" in hrefs, f"nav link #{name} missing"
+        assert name in ids, f"section id {name} missing"
+
+
+def test_meta():
+    meta = {a.get("property") or a.get("name"): a.get("content") for t, a in page(ROOT / "index.html").tags if t == "meta"}
+    for key in ("og:title", "og:description", "og:url"):
+        assert meta.get(key), f"missing {key}"
+    assert meta.get("og:image") == "https://valtas.dev/assets/og.png", "og:image wrong"
+    assert meta.get("twitter:card") == "summary_large_image", "twitter:card wrong"
+
+
 # ---------------- runner ----------------
 
 def main():

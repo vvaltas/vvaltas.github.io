@@ -1,15 +1,99 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>valtas.dev</title>
-  <style>
-    body { margin: 0; min-height: 100vh; display: grid; place-items: center;
-           font-family: system-ui, sans-serif; background: #111; color: #eee; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vasili Valtas, computational chemistry</title>
+<meta name="description" content="Vasili Valtas is a chemistry student at Binghamton University working on computational catalysis and machine-learned potentials.">
+<link rel="canonical" href="https://valtas.dev/">
+<meta name="theme-color" content="#0a0f14">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Vasili Valtas">
+<meta property="og:description" content="Computational catalysis and machine-learned potentials at Binghamton University.">
+<meta property="og:url" content="https://valtas.dev/">
+<meta property="og:image" content="https://valtas.dev/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14.5' fill='%230a0f14' stroke='%234fe0b5' stroke-width='1.5'/%3E%3Cpath d='M9 10l7 13 7-13' fill='none' stroke='%234fe0b5' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preload" href="/assets/fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/site.css">
+<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('js')</script>
+<script src="/assets/js/site.js" defer></script>
 </head>
 <body>
-  <h1>valtas.dev</h1>
+<div class="wrap">
+
+<nav class="site"><a class="home" href="/">~/<span>valtas.dev</span></a><div class="links"><a href="#projects">projects</a><a href="#about">about</a><a href="#contact">contact</a></div></nav>
+
+<header class="hero">
+  <div>
+    <p class="eyebrow" data-type data-speed="38">// computational chemistry</p>
+    <h1>Vasili Valtas</h1>
+    <p class="lede">I’m a senior chemistry student at Binghamton University. I use quantum chemistry and machine-learned potentials to study how catalysts work.</p>
+  </div>
+  <svg class="mol" viewBox="-240 -240 480 480" role="img" aria-label="Skeletal structure of cobalt phthalocyanine, the catalyst I study">
+    <title>Cobalt phthalocyanine, the catalyst I study</title>
+    <circle class="halo" r="60"/>
+    <g transform="rotate(45)">
+      <path class="bonds" d="M65.3 0L93.5 -37.7M65.3 0L93.5 37.7M93.5 -37.7L141.1 -23.8M93.5 37.7L141.1 23.8M141.1 -23.8L141.1 23.8M141.1 -23.8L182.2 -47.9M141.1 23.8L182.2 47.9M182.2 -47.9L223.4 -23.8M182.2 47.9L223.4 23.8M223.4 -23.8L223.4 23.8M93.5 -37.7L81.3 -81.3M81.3 -81.3L37.7 -93.5M0 -65.3L-37.7 -93.5M0 -65.3L37.7 -93.5M-37.7 -93.5L-23.8 -141.1M37.7 -93.5L23.8 -141.1M-23.8 -141.1L23.8 -141.1M-23.8 -141.1L-47.9 -182.2M23.8 -141.1L47.9 -182.2M-47.9 -182.2L-23.8 -223.4M47.9 -182.2L23.8 -223.4M-23.8 -223.4L23.8 -223.4M-37.7 -93.5L-81.3 -81.3M-81.3 -81.3L-93.5 -37.7M-65.3 0L-93.5 37.7M-65.3 0L-93.5 -37.7M-93.5 37.7L-141.1 23.8M-93.5 -37.7L-141.1 -23.8M-141.1 23.8L-141.1 -23.8M-141.1 23.8L-182.2 47.9M-141.1 -23.8L-182.2 -47.9M-182.2 47.9L-223.4 23.8M-182.2 -47.9L-223.4 -23.8M-223.4 23.8L-223.4 -23.8M-93.5 37.7L-81.3 81.3M-81.3 81.3L-37.7 93.5M0 65.3L37.7 93.5M0 65.3L-37.7 93.5M37.7 93.5L23.8 141.1M-37.7 93.5L-23.8 141.1M23.8 141.1L-23.8 141.1M23.8 141.1L47.9 182.2M-23.8 141.1L-47.9 182.2M47.9 182.2L23.8 223.4M-47.9 182.2L-23.8 223.4M23.8 223.4L-23.8 223.4M37.7 93.5L81.3 81.3M81.3 81.3L93.5 37.7"/>
+      <path class="coord" d="M0 0L65.3 0M0 0L0 -65.3M0 0L-65.3 0M0 0L0 65.3"/>
+    </g>
+    <g class="atom"><circle cx="46.2" cy="46.2" r="13"/><text x="46.2" y="46.2">N</text></g>
+    <g class="atom"><circle cx="115" cy="0" r="13"/><text x="115" y="0">N</text></g>
+    <g class="atom"><circle cx="46.2" cy="-46.2" r="13"/><text x="46.2" y="-46.2">N</text></g>
+    <g class="atom"><circle cx="0" cy="-115" r="13"/><text x="0" y="-115">N</text></g>
+    <g class="atom"><circle cx="-46.2" cy="-46.2" r="13"/><text x="-46.2" y="-46.2">N</text></g>
+    <g class="atom"><circle cx="-115" cy="0" r="13"/><text x="-115" y="0">N</text></g>
+    <g class="atom"><circle cx="-46.2" cy="46.2" r="13"/><text x="-46.2" y="46.2">N</text></g>
+    <g class="atom"><circle cx="0" cy="115" r="13"/><text x="0" y="115">N</text></g>
+    <g class="atom co"><circle r="21"/><text>Co</text></g>
+  </svg>
+</header>
+
+<main>
+<section id="projects">
+  <h2 class="prompt"><span class="ps">vasili@valtas:~$</span> <span class="cmd" data-type data-speed="85">ls projects/</span><span class="cursor" aria-hidden="true"></span></h2>
+  <div class="grid" data-stagger>
+    <div class="card">
+      <span class="tag">research</span>
+      <h3>Nitrate reduction on cobalt phthalocyanine</h3>
+      <p>Nitrate is a common water pollutant. I use density functional theory to work out the steps by which cobalt phthalocyanines reduce it electrochemically, and how changing the ligand changes those steps.</p>
+      <p class="meta">senior honors thesis · advised by Prof. Julien Panetier · since January 2026</p>
+    </div>
+    <div class="card">
+      <span class="tag">research</span>
+      <h3>Testing machine-learned potentials</h3>
+      <p>I benchmark UMA, Meta’s universal interatomic potential, against DFT reference data to see where it can be trusted for transition-metal catalysts. I also set it up on the university’s computing cluster for the group to use.</p>
+      <p class="meta">Panetier group · Binghamton University</p>
+    </div>
+    <div class="card">
+      <span class="tag">earlier</span>
+      <h3>Diazonium coupling mechanisms</h3>
+      <p>Prepared DFT calculations for mechanistic studies of diazonium coupling reactions.</p>
+      <p class="meta">Mallojjala group · Binghamton University</p>
+    </div>
+    <div class="card">
+      <span class="tag">earlier</span>
+      <h3>Low-cost arsenic testing</h3>
+      <p>Worked on a team developing an inexpensive potentiostat for testing water for arsenic. I assembled the instrument, prepared the samples, ran the detection-limit tests and analyzed the data.</p>
+      <p class="meta">Tompkins Cortland Community College</p>
+    </div>
+    <div class="card empty">
+      <span class="tag">tools/</span>
+      <p>Empty for now. Calculators and tools I build will show up here.</p>
+    </div>
+  </div>
+</section>
+
+<section id="about" class="about">
+  <h2 class="prompt"><span class="ps">vasili@valtas:~$</span> <span class="cmd">cat where-im-headed.txt</span></h2>
+  <p>I want to discover catalysts, molecules and materials that are useful to people, with AI as a central part of how the research gets done. I graduate in May 2027.</p>
+</section>
+</main>
+
+<footer class="site" id="contact"><span class="ps">$</span> mail <a href="mailto:vasili@valtas.dev">vasili@valtas.dev</a></footer>
+
+</div>
 </body>
 </html>
