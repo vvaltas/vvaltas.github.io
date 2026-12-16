@@ -89,6 +89,93 @@ def test_no_third_party():
             assert host == "valtas.dev", f"{p.relative_to(ROOT)}: third-party URL {url}"
 
 
+# ---------------- Task 2 ----------------
+
+def css_rules(text=None):
+    """Flatten CSS into (selector, declarations, enclosing at-rule or '') tuples. Handles one level of @media."""
+    text = re.sub(r"/\*.*?\*/", "", css() if text is None else text, flags=re.S)
+    out, i, ctx_stack = [], 0, []
+    buf = ""
+    while i < len(text):
+        ch = text[i]
+        if ch == "{":
+            head = re.sub(r"\s+", " ", buf).strip()
+            buf = ""
+            if head.startswith("@media") or head.startswith("@supports"):
+                ctx_stack.append(head)
+                i += 1
+                continue
+            depth, j = 1, i + 1
+            while depth:
+                depth += {"{": 1, "}": -1}.get(text[j], 0)
+                j += 1
+            out.append((head, re.sub(r"\s+", "", text[i + 1:j - 1]), ctx_stack[-1] if ctx_stack else ""))
+            i = j
+            continue
+        if ch == "}":
+            if ctx_stack:
+                ctx_stack.pop()
+            buf = ""
+        elif ch == ";" and not ctx_stack and buf.strip().startswith("@"):
+            buf = ""
+        else:
+            buf += ch
+        i += 1
+    return out
+
+
+TOKENS = {
+    "--bg": "#0a0f14", "--surface": "#101820", "--line": "#1e2a36", "--grid": "#141d26",
+    "--grid-hot": "#24384a", "--ink": "#e6eef5", "--soft": "#a9bccb", "--mute": "#6f8597",
+    "--mint": "#4fe0b5", "--mint-dim": "rgba(79,224,181,.14)",
+}
+
+
+def test_tokens():
+    root = [d for s, d, ctx in css_rules() if s == ":root" and not ctx]
+    assert root, "no top-level :root rule"
+    decls = "".join(root)
+    for name, value in TOKENS.items():
+        assert f"{name}:{value};" in decls + ";", f":root missing {name}:{value}"
+
+
+def test_hex_only_in_root():
+    for sel, decls, ctx in css_rules():
+        if sel == ":root":
+            continue
+        hexes = re.findall(r"#[0-9a-fA-F]{3,8}\b", decls)
+        if sel == "h1" and hexes == ["#fff"]:
+            continue
+        assert not hexes, f"hard-coded color {hexes} in {sel!r}"
+
+
+def test_hiding_only_under_js():
+    for sel, decls, ctx in css_rules():
+        if "prefers-reduced-motion" in ctx:
+            continue
+        if re.search(r"opacity:0(;|$|!)", decls) or "stroke-dashoffset:1" in decls:
+            for part in sel.split(","):
+                part = part.strip()
+                # Hover-only decoration (pseudo-elements, the aria-hidden card arrow) is not content.
+                if "::" in part or part.endswith(".arrow"):
+                    continue
+                assert part.startswith(".js "), f"{part!r} hides content without html.js"
+
+
+def test_reduced_motion_block():
+    rm = [(s, d) for s, d, ctx in css_rules() if re.sub(r"\s", "", ctx) == "@media(prefers-reduced-motion:reduce)"]
+    assert rm, "no @media (prefers-reduced-motion:reduce) block"
+    joined = " ".join(d for _, d in rm)
+    assert "animation:none" in joined and "transition:none" in joined, "reduced motion must disable animation and transition"
+    assert any(".halo" in s and "opacity:.25" in d for s, d in rm), "reduced motion must show .halo at opacity .25"
+
+
+def test_hover_guarded():
+    for sel, decls, ctx in css_rules():
+        if ":hover" in sel:
+            assert re.sub(r"\s", "", ctx) == "@media(hover:hover)", f"{sel!r} hover not inside @media (hover:hover)"
+
+
 # ---------------- runner ----------------
 
 def main():
