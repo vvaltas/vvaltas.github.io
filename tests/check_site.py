@@ -201,7 +201,12 @@ def test_js_mouse_only():
 
 
 def test_js_reduced_motion():
-    assert "prefers-reduced-motion" in js(), "site.js must respect prefers-reduced-motion"
+    """Each page's head script sets html.js (the only thing site.js animates under) only when motion is allowed."""
+    assert "root.classList.contains('js')" in js(), "site.js must only animate under html.js"
+    for p in published("*.html") + [ROOT / "tools/_template/index.html"]:
+        head = p.read_text(encoding="utf-8").split("</head>")[0]
+        assert re.search(r"if\(!matchMedia\('\(prefers-reduced-motion: reduce\)'\)\.matches\)\{[^}]*classList\.add\('js'\)", head), \
+            f"{p.relative_to(ROOT)}: html.js is not gated on prefers-reduced-motion"
 
 
 # ---------------- Task 4 ----------------
@@ -314,6 +319,41 @@ def test_short_home_only_on_small_phones():
     assert ctxs, "no rule shortens the home link"
     rem = float(re.search(r"max-width:\s*([\d.]+)rem", ctxs[0]).group(1))
     assert rem * 16 < 375, f"home link shortens below {rem * 16:.0f}px, should be under 375px"
+
+
+# ---------------- review fixes ----------------
+
+def specificity(sel):
+    """(ids, classes+attrs+pseudo-classes, elements) for one simple CSS selector."""
+    sel = re.sub(r"::[\w-]+", " E", sel)
+    ids = len(re.findall(r"#[\w-]+", sel))
+    cls = len(re.findall(r"\.[\w-]+|\[[^\]]*\]|:(?!:)[\w-]+", sel))
+    els = len(re.findall(r"(?:^|[\s>+~])([a-zA-Z][\w-]*|E)", sel))
+    return (ids, cls, els)
+
+
+def test_card_hover_lift_wins():
+    """Review #1: the stagger rule's transform:none must not beat the hover lift for JS visitors."""
+    rules = css_rules()
+    resting = [(specificity(p.strip()), i) for i, (s, d, ctx) in enumerate(rules) for p in s.split(",")
+               if "transform:none" in d and ".card" in p and ":hover" not in p and ".empty" not in p]
+    lifts = [(specificity(p.strip()), i) for i, (s, d, ctx) in enumerate(rules) for p in s.split(",")
+             if "translateY(-3px)" in d and ":hover" in p and ".card" in p]
+    assert lifts, "no card hover lift rule"
+    best = max(lifts)
+    for spec, i in resting:
+        assert best > (spec, i), f"a resting card rule with specificity {spec} overrides the hover lift {best[0]}"
+
+
+def test_script_fallback():
+    """Review #2: if site.js fails or never arrives, html.js must come off so nothing stays hidden."""
+    pages = published("*.html") + [ROOT / "tools/_template/index.html"]
+    for p in pages:
+        text = p.read_text(encoding="utf-8")
+        tag = re.search(r'<script src="/assets/js/site.js"[^>]*>', text)
+        assert tag and "onerror=" in tag.group(0) and "classList.remove('js')" in tag.group(0), \
+            f"{p.relative_to(ROOT)}: site.js tag has no onerror fallback"
+        assert "dataset.motion" in text, f"{p.relative_to(ROOT)}: no timeout fallback for a site.js that never runs"
 
 
 # ---------------- runner ----------------

@@ -23,7 +23,7 @@ declare -A pages=([home]=/ [404]=/404.html)
 
 for mode in done nojs; do
   for name in home 404; do
-    for width in 360 390 768 1280; do
+    for width in 360 375 390 768 1280; do
       prof=$(mktemp -d -p "$profiles")
       echo "${pref[$mode]}" > "$prof/user.js"
       height=$([ "$width" -lt 768 ] && echo 3200 || echo 2000)

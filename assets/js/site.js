@@ -2,9 +2,10 @@
 // Timings: docs/style-guide.md, "Motion".
 (() => {
   const root = document.documentElement;
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduce) { root.classList.remove('js'); return; }
-  root.classList.add('js');
+  // The inline <head> script sets html.js only when motion is allowed, and removes it again if this file
+  // fails to load or hasn't started within 4s. No html.js means the finished page: nothing to do.
+  if (!root.classList.contains('js')) return;
+  root.dataset.motion = 'on';
 
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const NS = 'http://www.w3.org/2000/svg';
@@ -16,9 +17,23 @@
     document.body.style.setProperty('--my', e.clientY + 'px');
   }, { passive: true });
 
+  let done = false;
+  let typed = [];
+
+  // Jump to the finished page: for visitors who land below the top (#projects, a restored scroll
+  // position) or scroll away early, so nobody waits on typing they can't see.
+  function finish() {
+    if (done) return;
+    done = true;
+    for (const el of typed) if (el.dataset.text !== undefined) el.textContent = el.dataset.text;
+    for (const a of document.getAnimations()) if (!(a instanceof CSSAnimation)) a.cancel();
+    root.classList.remove('js');
+  }
+
   async function type(el) {
     const speed = Number(el.dataset.speed) || 40;
     for (const ch of el.dataset.text) {
+      if (done) return;
       el.textContent += ch;
       await wait(speed + Math.random() * speed * .8);
     }
@@ -51,21 +66,28 @@
   async function play() {
     const mol = document.querySelector('svg.mol');
     if (mol) molecule(mol);
-    const typed = [...document.querySelectorAll('[data-type]')];
+    typed = [...document.querySelectorAll('[data-type]')];
     // Empty every typed element up front, so a cursor sits right after its prompt instead of after blank space.
     for (const el of typed) {
       el.dataset.text = el.textContent;
       el.textContent = '';
       el.classList.add('on');
     }
+    if (location.hash || scrollY > 80) return finish();
+    addEventListener('hashchange', finish);
+    addEventListener('scroll', function away() {
+      if (scrollY > 80) { removeEventListener('scroll', away); finish(); }
+    }, { passive: true });
     for (const [i, el] of typed.entries()) {
       if (i) await wait(500);
+      if (done) return;
       await type(el);
     }
     const grid = document.querySelector('.grid[data-stagger]');
-    if (!grid) return;
+    if (!grid || done) return;
     await wait(250);
     for (const card of grid.querySelectorAll('.card')) {
+      if (done) return;
       card.classList.add('in');
       await wait(110);
     }

@@ -14,8 +14,8 @@
 <meta name="theme-color" content="#0a0f14">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14.5' fill='%230a0f14' stroke='%234fe0b5' stroke-width='1.5'/%3E%3Cpath d='M9 10l7 13 7-13' fill='none' stroke='%234fe0b5' stroke-width='3'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/assets/css/site.css">
-<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('js')</script>
-<script src="/assets/js/site.js" defer></script>
+<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const r=document.documentElement;r.classList.add('js');setTimeout(()=>{if(!r.dataset.motion)r.classList.remove('js')},4000)}</script>
+<script src="/assets/js/site.js" defer onerror="document.documentElement.classList.remove('js')"></script>
 <!-- TOOL: the tool's own script, if it needs one -->
 <script src="tool.js" defer></script>
 </head>

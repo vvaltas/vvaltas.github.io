@@ -43,8 +43,8 @@ p a,.about a,footer.site a{color:var(--mint);border-bottom:1px solid transparent
 nav.site{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.75rem 0;border-bottom:1px solid var(--line);font:400 .875rem var(--mono);color:var(--mute)}
 nav.site .home{color:var(--mint);font-weight:600;white-space:nowrap;padding:.5rem 0}
 nav.site .links{white-space:nowrap}
-nav.site .links a{display:inline-block;margin-left:1.75rem;padding:.5rem 0;transition:color .2s}
-nav.site .links a::before{content:"./";color:var(--mint);opacity:0;transition:opacity .2s}
+nav.site .links a{position:relative;display:inline-block;margin-left:1.75rem;padding:.5rem 0;transition:color .2s}
+nav.site .links a::before{content:"./";position:absolute;right:100%;color:var(--mint);opacity:0;transition:opacity .2s}
 
 /* ---------- hero ---------- */
 header.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:3rem;align-items:center;padding:5rem 0 4.5rem}
@@ -75,7 +75,7 @@ section{padding:3rem 0;border-top:1px solid var(--line)}
 /* ---------- cards ---------- */
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem}
 .card{position:relative;display:block;padding:1.4rem 1.5rem;background:var(--card-bg);border:1px solid var(--line);border-radius:10px;
-  transition:opacity .45s var(--ease),transform .25s var(--ease),border-color .25s,box-shadow .25s}
+  transition:transform .25s var(--ease),border-color .25s,box-shadow .25s}
 .card .tag{font:500 .75rem var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mint)}
 .card h3{font-size:1.125rem;line-height:1.35;margin:.35rem 0;font-weight:700;color:var(--ink);overflow-wrap:anywhere}
 .card p{color:var(--soft);font-size:.95rem;line-height:1.5}
@@ -103,6 +103,7 @@ button.primary{font:500 .95rem var(--mono);color:var(--bg);background:var(--mint
   nav.site .links a:hover{color:var(--ink)}
   nav.site .links a:hover::before{opacity:1}
   .card:hover{border-color:var(--mint);transform:translateY(-3px);box-shadow:0 0 0 1px var(--mint-dim),0 10px 30px -10px var(--glow)}
+  .js .grid[data-stagger] .card.in:not(.empty):hover{transform:translateY(-3px)}
   a.card:hover .arrow{opacity:1;transform:none}
   .card.empty:hover{border-color:var(--line);transform:none;box-shadow:none}
   p a:hover,.about a:hover,footer.site a:hover{border-color:var(--mint)}
@@ -113,7 +114,7 @@ button.primary{font:500 .95rem var(--mono);color:var(--bg);background:var(--mint
 .js [data-type]{opacity:0}
 .js [data-type].on{opacity:1}
 .js .grid[data-stagger] .card{opacity:0;transform:translateY(10px)}
-.js .grid[data-stagger] .card.in{opacity:1;transform:none}
+.js .grid[data-stagger] .card.in{opacity:1;transform:none;transition:opacity .45s var(--ease),transform .45s var(--ease),border-color .25s,box-shadow .25s}
 .js .mol .bonds{visibility:hidden}
 .js .mol .bond{stroke-dasharray:1;stroke-dashoffset:1}
 .js .mol .atom,.js .mol .coord,.js .mol .halo{opacity:0}
