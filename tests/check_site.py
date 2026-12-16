@@ -278,6 +278,28 @@ def test_meta():
     assert meta.get("twitter:card") == "summary_large_image", "twitter:card wrong"
 
 
+# ---------------- Task 5 ----------------
+
+def test_404():
+    text = (ROOT / "404.html").read_text(encoding="utf-8")
+    assert "no such file or directory" in text, "404 page lacks the error line"
+    assert 'href="/"' in text, "404 page has no link home"
+
+
+def test_og_png():
+    import struct
+    data = (ROOT / "assets/og.png").read_bytes()
+    assert data[:8] == b"\x89PNG\r\n\x1a\n", "og.png is not a PNG"
+    w, h = struct.unpack(">II", data[16:24])
+    assert (w, h) == (1200, 630), f"og.png is {w}x{h}, needs 1200x630"
+
+
+def test_template_exists():
+    text = (ROOT / "tools/_template/index.html").read_text(encoding="utf-8")
+    assert re.search(r'vasili@valtas:~\$</span>\s*<span class="cmd"[^>]*>\./', text), "template prompt ./<tool> missing"
+    assert "<!-- TOOL:" in text, "template has no <!-- TOOL: --> edit markers"
+
+
 # ---------------- runner ----------------
 
 def main():

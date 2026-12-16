@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<!--
+  Tool template. Copy this folder to tools/<name>/ (lowercase, hyphens) and edit every TOOL: marker.
+  Folders starting with "_" are never published, so this template itself is not live.
+  Then add a card for the tool on the home page (see docs/style-guide.md, "Adding a tool").
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- TOOL: page title and one-line description -->
+<title>Tool name · Vasili Valtas</title>
+<meta name="description" content="What this tool does, in one sentence.">
+<meta name="theme-color" content="#0a0f14">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14.5' fill='%230a0f14' stroke='%234fe0b5' stroke-width='1.5'/%3E%3Cpath d='M9 10l7 13 7-13' fill='none' stroke='%234fe0b5' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/assets/css/site.css">
+<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('js')</script>
+<script src="/assets/js/site.js" defer></script>
+<!-- TOOL: the tool's own script, if it needs one -->
+<script src="tool.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+
+<nav class="site"><a class="home" href="/">~/<span>valtas.dev</span></a><div class="links"><a href="/#projects">projects</a><a href="/#about">about</a><a href="/#contact">contact</a></div></nav>
+
+<main>
+<section style="border-top:0">
+  <!-- TOOL: the command name, matching the folder name -->
+  <h1 class="prompt"><span class="ps">vasili@valtas:~$</span> <span class="cmd" data-type data-speed="60">./tool-name</span><span class="cursor" aria-hidden="true"></span></h1>
+
+  <!-- TOOL: one or two sentences on what it does and who it's for -->
+  <p class="lede" style="margin-bottom:2rem">What this tool does, in plain words.</p>
+
+  <div class="card">
+    <!-- TOOL: inputs. One .field per input; labels are lowercase. -->
+    <form id="tool-form">
+      <div class="field">
+        <label for="input-1">input name (unit)</label>
+        <input id="input-1" name="input-1" type="number" step="any" inputmode="decimal" required>
+      </div>
+      <button class="primary" type="submit">run</button>
+    </form>
+    <!-- TOOL: the answer. tool.js writes into .value -->
+    <div class="result" aria-live="polite">
+      <p class="meta">result</p>
+      <p class="value">—</p>
+    </div>
+  </div>
+</section>
+</main>
+
+</div>
+</body>
+</html>
