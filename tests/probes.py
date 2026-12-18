@@ -47,6 +47,12 @@ PROBES = {
     # Long chips, dated entries and the results chart must not widen a phone screen.
     "no-hscroll-360": ("/", "", 360, FAST, None,
         "document.documentElement.scrollWidth<=innerWidth ? '' : `page is ${document.documentElement.scrollWidth}px wide at ${innerWidth}px`"),
+    "no-hscroll-cv-360": ("/cv/", "", 360, FAST, None,
+        "document.documentElement.scrollWidth<=innerWidth ? '' : `page is ${document.documentElement.scrollWidth}px wide`"),
+    "no-hscroll-results-360": ("/results/support-not-curvature/", "", 360, FAST, None,
+        "document.documentElement.scrollWidth<=innerWidth ? '' : `page is ${document.documentElement.scrollWidth}px wide`"),
+    "typed-cv": ("/cv/", "", 1280, FAST, None,
+        "$('.cmd').textContent==='cat cv.txt' && $$('.cursor').length===1 ? '' : `prompt reads ${$('.cmd')&&$('.cmd').textContent}`"),
 }
 # Important 4: nav must fit inside the content column at common phone widths.
 for w in (360, 375, 384, 390, 414, 768):
@@ -54,13 +60,15 @@ for w in (360, 375, 384, 390, 414, 768):
         "(()=>{const n=$('nav.site').getBoundingClientRect(),l=$$('nav.site .links a').pop().getBoundingClientRect(),h=$('nav.site .home').getBoundingClientRect();"
         "return l.right<=n.right+0.5 && h.right<l.left ? '' : `links end at ${l.right.toFixed(1)} past nav edge ${n.right.toFixed(1)}`})()")
     PROBES[f"nav-fit-404-{w}"] = ("/404.html", "", w, "", None, PROBES[f"nav-fit-{w}"][5])
+    PROBES[f"nav-fit-cv-{w}"] = ("/cv/", "", w, "", None, PROBES[f"nav-fit-{w}"][5])
+    PROBES[f"nav-fit-results-{w}"] = ("/results/support-not-curvature/", "", w, "", None, PROBES[f"nav-fit-{w}"][5])
 
 results = {}
 
 
 def probe_page(name):
     path, _, _, timers, tweak, check = PROBES[name]
-    html = (ROOT / ("index.html" if path == "/" else path.lstrip("/"))).read_text(encoding="utf-8")
+    html = (ROOT / (path.lstrip("/") + ("index.html" if path.endswith("/") else ""))).read_text(encoding="utf-8")
     script = (f"<script>{timers}{CHECK_HELPERS}"
               f"addEventListener('load',()=>{{let r;try{{r={check}}}catch(e){{r='probe error: '+e.message}}"
               f"const x=new XMLHttpRequest();x.open('GET','/__result?name={name}&r='+encodeURIComponent(r),false);x.send()}});</script>")

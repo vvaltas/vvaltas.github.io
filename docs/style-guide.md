@@ -69,7 +69,7 @@ Write in sentence case. Prompts and nav are lowercase, like real shell commands.
 ## Components
 
 ### Nav
-`~/valtas.dev` on the left goes to the home page; it carries `aria-label="valtas.dev home"` because it shortens to `~/` on small phones. Links on the right: `projects`, `cv`, `contact`. (`cv` jumps to the `#cv` wrapper around education, experience, skills, honors and service.) On hover a link turns `--ink`, and a mint `./` fades in before it. There's a 1px `--line` rule under the nav. The same nav appears on every page; on tool pages the home link still reads `~/valtas.dev`.
+`~/valtas.dev` on the left goes to the home page; it carries `aria-label="valtas.dev home"` because it shortens to `~/` on small phones. Links on the right: `projects`, `cv`, `contact`. `cv` goes to `/cv/`. On the home page `projects` and `contact` are `#projects` and `#contact`; on every other page they are `/#projects` and `/#contact`. On hover a link turns `--ink`, and a mint `./` fades in before it. There's a 1px `--line` rule under the nav. The same nav appears on every page; on tool pages the home link still reads `~/valtas.dev`.
 
 ### Prompt heading
 ```html
@@ -154,7 +154,9 @@ Everything uses the easing `cubic-bezier(.2,.7,.2,1)` unless noted.
 ## Files
 
 ```
-index.html               home page
+index.html               home page: hero, projects, where I'm headed, contact
+cv/index.html            CV: education, experience, skills, honors, service
+results/<name>/index.html  one page per results write-up (e.g. support-not-curvature)
 assets/css/site.css      every token and component in this guide
 assets/js/site.js        typing, cursor, card stagger, mouse glow, molecule animation
 assets/fonts/            schibsted-grotesk.woff2, jetbrains-mono-*.woff2 (+ OFL license files)
@@ -164,6 +166,14 @@ CNAME                    valtas.dev
 ```
 
 Every page links `site.css` and `site.js`. A tool may add its own `tool.js` in its folder. Nothing on the site needs a build step: what is in the repo is what is served.
+
+## Secondary pages (CV, results)
+
+They copy the home page's `<head>`: their own title (`<Name> · Vasili Valtas`), description, canonical URL and og tags; the shared `og.png`. They have the same nav and the same `$ mail` footer.
+- They open with a `section.page-head` holding an `h1` prompt. It types out and carries the page's one cursor.
+- A short lede follows.
+- A results page ends with a `cd ~/projects` link back to the home page's projects.
+- Add every new page to `sitemap.xml` and to `PAGES` in `tests/check_site.py`.
 
 ## Adding a tool
 

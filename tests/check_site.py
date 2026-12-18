@@ -262,19 +262,68 @@ def test_cards():
                 assert not c["arrow"], f"{p.relative_to(ROOT)}: a card that links nowhere shows an arrow"
 
 
+PAGES = {"https://valtas.dev/": "index.html",
+         "https://valtas.dev/cv/": "cv/index.html",
+         "https://valtas.dev/results/support-not-curvature/": "results/support-not-curvature/index.html"}
+
+
+def ids_of(rel):
+    return {a.get("id") for _, a in page(ROOT / rel).tags if a.get("id")}
+
+
 def test_home_content():
     text = (ROOT / "index.html").read_text(encoding="utf-8")
-    for needle in ("Vasili Valtas", "Prof. Julien Panetier", "on a team", "mailto:vasili@valtas.dev",
-                   '<link rel="canonical" href="https://valtas.dev/">', "Computational Chemistry concentration",
-                   "STEM Nova", "TPSSh", "Support, not curvature"):
+    for needle in ("Vasili Valtas", "Prof. Julien Panetier", "on a team", "mailto:vasili@valtas.dev", "TPSSh",
+                   "Support, not curvature", 'href="/cv/"', 'href="/results/support-not-curvature/"'):
         assert needle in text, f"index.html is missing {needle!r}"
-    tags = page(ROOT / "index.html").tags
-    nav_hrefs = [a.get("href") for t, a in tags if t == "a" and a.get("href", "").startswith("#")]
-    ids = {a.get("id") for _, a in tags}
-    for name in ("projects", "cv", "contact"):
-        assert f"#{name}" in nav_hrefs, f"nav link #{name} missing"
-    for name in ("projects", "results", "cv", "education", "experience", "skills", "honors", "service", "about", "contact"):
-        assert name in ids, f"section id {name} missing"
+    ids = ids_of("index.html")
+    for name in ("projects", "about", "contact"):
+        assert name in ids, f"home section id {name} missing"
+    for name in ("results", "education", "skills"):
+        assert name not in ids, f"#{name} belongs on its own page now, not the home page"
+
+
+def test_cv_page():
+    text = (ROOT / "cv/index.html").read_text(encoding="utf-8")
+    for needle in ("Computational Chemistry concentration", "STEM Nova", "mailto:vasili@valtas.dev"):
+        assert needle in text, f"cv page is missing {needle!r}"
+    ids = ids_of("cv/index.html")
+    for name in ("education", "experience", "skills", "honors", "service", "contact"):
+        assert name in ids, f"cv page section id {name} missing"
+
+
+def test_results_page():
+    rel = "results/support-not-curvature/index.html"
+    text = (ROOT / rel).read_text(encoding="utf-8")
+    for needle in ("Any carbon support helps", "mailto:vasili@valtas.dev"):
+        assert needle in text, f"results page is missing {needle!r}"
+    table = re.search(r'<table class="sr-only">(.*?)</table>', text, re.S)
+    assert table and len(re.findall(r"<td>", table.group(1))) == 10, "results page needs the sr-only table with 5 data rows"
+
+
+def test_page_meta():
+    for url, rel in PAGES.items():
+        tags = page(ROOT / rel).tags
+        meta = {a.get("property") or a.get("name"): a.get("content") for t, a in tags if t == "meta"}
+        canon = [a.get("href") for t, a in tags if t == "link" and a.get("rel") == "canonical"]
+        assert canon == [url], f"{rel}: canonical should be {url}, got {canon}"
+        assert "<title>" in (ROOT / rel).read_text(encoding="utf-8"), f"{rel}: no <title>"
+        for key in ("description", "og:title", "og:description"):
+            assert meta.get(key), f"{rel}: missing {key}"
+        assert meta.get("og:url") == url, f"{rel}: og:url should be {url}"
+
+
+def test_internal_anchors_resolve():
+    home_ids = ids_of("index.html")
+    for p in published("*.html"):
+        rel = str(p.relative_to(ROOT))
+        own = ids_of(rel)
+        for _, a in page(p).tags:
+            href = a.get("href", "")
+            if href.startswith("#") and len(href) > 1:
+                assert href[1:] in own, f"{rel}: link {href} points at no id on the page"
+            elif href.startswith("/#"):
+                assert href[2:] in home_ids, f"{rel}: link {href} points at no id on the home page"
 
 
 def test_no_thesis_numbers():
@@ -497,7 +546,7 @@ def test_sitemap():
     root = ET.parse(ROOT / "sitemap.xml").getroot()
     ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     locs = [e.text for e in root.findall("s:url/s:loc", ns)]
-    assert locs == ["https://valtas.dev/"], f"sitemap should list the home page only for now, got {locs}"
+    assert locs == list(PAGES), f"sitemap should list {list(PAGES)}, got {locs}"
     for url in root.findall("s:url", ns):
         lastmod = url.find("s:lastmod", ns)
         assert lastmod is not None and re.fullmatch(r"\d{4}-\d{2}-\d{2}", lastmod.text), "each url needs a YYYY-MM-DD lastmod"
@@ -519,7 +568,7 @@ def nav_links(path):
 def test_nav_same_everywhere():
     """Every page, including the tool template, shows the home page's nav links."""
     home = nav_links(ROOT / "index.html")
-    for rel in ("404.html", "tools/_template/index.html"):
+    for rel in ("404.html", "tools/_template/index.html", "cv/index.html", "results/support-not-curvature/index.html"):
         assert nav_links(ROOT / rel) == home, f"{rel} nav {nav_links(ROOT / rel)} differs from home {home}"
 
 

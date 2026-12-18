@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vasili Valtas, computational chemistry</title>
-<meta name="description" content="Vasili Valtas is a chemistry student at Binghamton University working on computational catalysis and machine-learned potentials. Projects, results, skills and CV.">
+<meta name="description" content="Vasili Valtas is a chemistry student at Binghamton University working on computational catalysis and machine-learned potentials.">
 <link rel="canonical" href="https://valtas.dev/">
 <meta name="theme-color" content="#0a0f14">
 <meta property="og:type" content="website">
@@ -24,7 +24,7 @@
 <body>
 <div class="wrap">
 
-<nav class="site"><a class="home" href="/" aria-label="valtas.dev home">~/<span>valtas.dev</span></a><div class="links"><a href="#projects">projects</a><a href="#cv">cv</a><a href="#contact">contact</a></div></nav>
+<nav class="site"><a class="home" href="/" aria-label="valtas.dev home">~/<span>valtas.dev</span></a><div class="links"><a href="#projects">projects</a><a href="/cv/">cv</a><a href="#contact">contact</a></div></nav>
 
 <header class="hero">
   <div>
@@ -62,7 +62,7 @@
       <p class="meta">senior honors thesis · Prof. Julien Panetier · since January 2026</p>
       <p class="meta stack">Gaussian 16 · TPSSh-D3(BJ) · SMD water · PES scans · transition-state searches</p>
     </div>
-    <a class="card" href="#results">
+    <a class="card" href="/results/support-not-curvature/">
       <span class="arrow" aria-hidden="true">→</span>
       <span class="tag">project</span>
       <h3>Support, not curvature</h3>
@@ -103,116 +103,9 @@
   </div>
 </section>
 
-<section id="results" class="results">
-  <h2 class="prompt"><span class="sr-only">Results: support, not curvature</span><span aria-hidden="true"><span class="ps">vasili@valtas:~$</span> <span class="cmd">cat results/support-not-curvature.md</span></span></h2>
-  <p class="prose">Cobalt phthalocyanine (CoPc) on carbon nanotubes reduces nitrate to ammonia, and nanotube curvature is known to change its CO₂ chemistry. For my Computational Materials Physics project I asked whether curving the support also changes how strongly reduced CoPc binds nitrate, the first step of the reaction, and whether any change comes from the molecule’s shape or from its electrons.</p>
-  <ul class="findings">
-    <li><strong>Any carbon support helps.</strong> Nitrate binds 0.13–0.17 eV more favorably on graphene or a nanotube than on bare CoPc.</li>
-    <li><strong>Curvature barely matters.</strong> Graphene, CNT(12,12) and CNT(8,8) agree within 0.01 eV. Only the narrowest tube, CNT(6,6), stands out, by about 0.04 eV.</li>
-    <li><strong>The effect is electronic.</strong> About one electron moves from CoPc onto the support. CoPc held in its supported shape, with the support removed, binds nitrate no better than bare CoPc, and QM/MM, which can’t move charge onto the support, misses the effect entirely.</li>
-    <li><strong>Curvature bends CoPc, but only in motion.</strong> In 5 ps of QM/MM molecular dynamics at 300 K, CoPc domes toward the support by 0.8° on graphene, 3.7° on CNT(12,12) and 6.1° on CNT(6,6). The static minimum structures don’t show this trend.</li>
-  </ul>
-  <figure class="chart">
-    <div class="bars" aria-hidden="true">
-      <div class="row" title="bare CoPc: ΔG = +0.29 eV"><span class="lab">bare CoPc</span><span class="track"><span class="bar ref" style="--v:.29"></span></span><span class="val">+0.29</span></div>
-      <div class="row" title="graphene: ΔG = +0.12 eV"><span class="lab">graphene</span><span class="track"><span class="bar" style="--v:.12"></span></span><span class="val">+0.12</span></div>
-      <div class="row" title="CNT(12,12): ΔG = +0.12 eV"><span class="lab">CNT(12,12)</span><span class="track"><span class="bar" style="--v:.12"></span></span><span class="val">+0.12</span></div>
-      <div class="row" title="CNT(8,8): ΔG = +0.12 eV"><span class="lab">CNT(8,8)</span><span class="track"><span class="bar" style="--v:.12"></span></span><span class="val">+0.12</span></div>
-      <div class="row" title="CNT(6,6), the narrowest tube: ΔG = +0.08 eV"><span class="lab">CNT(6,6)</span><span class="track"><span class="bar" style="--v:.08"></span></span><span class="val">+0.08</span></div>
-      <div class="row axis"><span></span><span class="ticks"><span style="--t:0">0</span><span style="--t:.1">0.1</span><span style="--t:.2">0.2</span><span style="--t:.3">0.3 eV</span></span><span></span></div>
-    </div>
-    <table class="sr-only">
-      <caption>Nitrate binding free energy on cobalt phthalocyanine, in eV (lower binds more easily)</caption>
-      <tr><th scope="col">Support</th><th scope="col">ΔG (eV)</th></tr>
-      <tr><td>none (bare CoPc)</td><td>+0.29</td></tr>
-      <tr><td>graphene</td><td>+0.12</td></tr>
-      <tr><td>CNT(12,12)</td><td>+0.12</td></tr>
-      <tr><td>CNT(8,8)</td><td>+0.12</td></tr>
-      <tr><td>CNT(6,6)</td><td>+0.08</td></tr>
-    </table>
-    <figcaption>Nitrate binding free energy on reduced CoPc, from flat (graphene) to most curved (CNT(6,6)); lower binds more easily. TPSSh-D3(BJ)/SMD energies on r²SCAN-3c geometries, with frozen support patches cut from periodic Quantum ESPRESSO relaxations. Binding is still slightly uphill everywhere: the trend is the result, not the absolute values.</figcaption>
-  </figure>
-  <p class="meta-line">ORCA 5 · Quantum ESPRESSO 7 · r²SCAN-3c → TPSSh · QM/MM · QM/MM MD · about 240 jobs on the Spiedie cluster</p>
-</section>
-
-<div id="cv">
-<section id="education">
-  <h2 class="prompt"><span class="sr-only">Education</span><span aria-hidden="true"><span class="ps">vasili@valtas:~$</span> <span class="cmd">cat education.txt</span></span></h2>
-  <ol class="entries">
-    <li><span class="when">class of 2027</span><div>
-      <h3>Binghamton University (SUNY)</h3>
-      <p>B.S. Chemistry, Computational Chemistry concentration. Expected May 2027.</p>
-      <p>Senior honors thesis: <em>Density Functional Theory Investigation of Mechanistic Pathways in Nitrate Reduction Catalyzed by Cobalt Phthalocyanines</em>, advised by Prof. Julien Panetier.</p>
-      <p>Coursework: physical, quantum, inorganic, organic (I–II) and analytical chemistry; Computational Materials Physics.</p>
-    </div></li>
-    <li><span class="when">2023 – 2024</span><div>
-      <h3>Tompkins Cortland Community College</h3>
-      <p>Coursework in chemistry and mathematics.</p>
-    </div></li>
-  </ol>
-</section>
-
-<section id="experience">
-  <h2 class="prompt"><span class="sr-only">Experience</span><span aria-hidden="true"><span class="ps">vasili@valtas:~$</span> <span class="cmd">cat experience.txt</span></span></h2>
-  <ol class="entries">
-    <li><span class="when">Jan 2026 – now</span><div>
-      <h3>Research aide, Panetier Computational Catalysis Group</h3>
-      <p>Binghamton University, through the SUNY Research Foundation. Leading a mechanistic DFT study of electrochemical nitrate reduction on cobalt phthalocyanine, and writing the cluster tooling behind it.</p>
-    </div></li>
-    <li><span class="when">Jan – Dec 2025</span><div>
-      <h3>Undergraduate researcher, Mallojjala Group</h3>
-      <p>Binghamton University. DFT calculations for a study of diazonium coupling reactivity, run at the San Diego Supercomputer Center. Manuscript in preparation.</p>
-    </div></li>
-    <li><span class="when">Oct 2023 – May 2024</span><div>
-      <h3>Laboratory assistant, Tompkins Cortland Community College</h3>
-      <p>Ran chemistry and biology teaching labs 20 hours a week: supervised technique and safe handling, and prepared reagents and equipment. Designed a color-coded chemical storage system that brought the stockroom into compliance with safety regulations.</p>
-    </div></li>
-  </ol>
-</section>
-
-<section id="skills">
-  <h2 class="prompt"><span class="sr-only">Skills</span><span aria-hidden="true"><span class="ps">vasili@valtas:~$</span> <span class="cmd">cat skills.txt</span></span></h2>
-  <div class="skills">
-    <div class="skill-group">
-      <h3>electronic structure &amp; hpc</h3>
-      <ul class="chips"><li>Gaussian 16</li><li>ORCA</li><li>Quantum ESPRESSO</li><li>geometry optimization</li><li>relaxed PES scans</li><li>transition-state searches</li><li>frequency analysis</li><li>SCF &amp; stability diagnostics</li><li>open-shell metal centers</li><li>SLURM (Spiedie, SDSC)</li></ul>
-    </div>
-    <div class="skill-group">
-      <h3>machine learning for chemistry</h3>
-      <ul class="chips"><li>FairChem / UMA</li><li>PyTorch</li></ul>
-    </div>
-    <div class="skill-group">
-      <h3>programming</h3>
-      <ul class="chips"><li>Python</li><li>Bash</li><li>Linux</li><li>Git</li></ul>
-    </div>
-    <div class="skill-group">
-      <h3>laboratory</h3>
-      <ul class="chips"><li>cyclic voltammetry</li><li>potentiostats</li><li>NMR</li><li>FTIR</li><li>GC–MS</li><li>HPLC</li><li>UV–Vis</li><li>inorganic synthesis</li><li>titration</li><li>extraction &amp; separation</li></ul>
-    </div>
-  </div>
-</section>
-
-<section id="honors">
-  <h2 class="prompt"><span class="sr-only">Honors</span><span aria-hidden="true"><span class="ps">vasili@valtas:~$</span> <span class="cmd">cat honors.txt</span></span></h2>
-  <ol class="entries">
-    <li><span class="when">2025 – 2026</span><div><h3>Dean’s List, Binghamton University</h3><p>Spring 2025, fall 2025 and spring 2026.</p></div></li>
-    <li><span class="when">2023 – 2024</span><div><h3>Dean’s List, Tompkins Cortland Community College</h3></div></li>
-    <li><span class="when">scouting</span><div><h3>STEM Nova Award, Boy Scouts of America</h3><p>The first recipient in New York State.</p></div></li>
-  </ol>
-</section>
-
-<section id="service">
-  <h2 class="prompt"><span class="sr-only">Service</span><span aria-hidden="true"><span class="ps">vasili@valtas:~$</span> <span class="cmd">cat service.txt</span></span></h2>
-  <ol class="entries">
-    <li><span class="when">2024 – now</span><div><h3>American Chemical Society Student Chapter, Binghamton University</h3><p>Member. I help run chapter events and outreach.</p></div></li>
-    <li><span class="when">2011 – 2020</span><div><h3>Boy Scouts of America</h3><p>Member and youth mentor. More than 210 hours of community service: food drives, shoreline cleanups and park restoration.</p></div></li>
-  </ol>
-</section>
-</div>
-
 <section id="about" class="about">
   <h2 class="prompt"><span class="sr-only">Where I’m headed</span><span aria-hidden="true"><span class="ps">vasili@valtas:~$</span> <span class="cmd">cat where-im-headed.txt</span></span></h2>
-  <p>I want to discover catalysts, molecules and materials that are useful to people, with AI as a central part of how the research gets done. I graduate in May 2027.</p>
+  <p>I want to discover catalysts, molecules and materials that are useful to people, with AI as a central part of how the research gets done. I graduate in May 2027. My education, experience and skills are on my <a href="/cv/">CV page</a>.</p>
 </section>
 </main>
 
