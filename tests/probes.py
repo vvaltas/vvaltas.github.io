@@ -38,12 +38,15 @@ PROBES = {
         "!document.documentElement.classList.contains('js') && $$('.grid .card').every(visible) && visible($('.eyebrow')) ? '' : 'content left hidden when site.js fails'"),
     # Regression: finished animation shows everything.
     "motion-done-390": ("/", "", 390, FAST, None,
-        "document.documentElement.classList.contains('js') && $$('.card.in').length===5 && $$('.mol .bond').length===$('.mol .bonds').getAttribute('d').match(/M/g).length && $('.cmd').textContent==='ls projects/' ? '' : 'animation did not finish cleanly'"),
+        "document.documentElement.classList.contains('js') && $$('.card.in').length===7 && $$('.mol .bond').length===$('.mol .bonds').getAttribute('d').match(/M/g).length && $('.cmd').textContent==='ls projects/' ? '' : 'animation did not finish cleanly'"),
     "motion-done-1280": ("/", "", 1280, FAST, None,
-        "$$('.card.in').length===5 && $$('.mol .bond').length===$('.mol .bonds').getAttribute('d').match(/M/g).length ? '' : 'animation did not finish cleanly'"),
+        "$$('.card.in').length===7 && $$('.mol .bond').length===$('.mol .bonds').getAttribute('d').match(/M/g).length ? '' : 'animation did not finish cleanly'"),
     # Regression: before typing, the cursor sits right after the prompt, not after a blank gap.
     "cursor-start": ("/", "", 1280, FROZEN, None,
         "($('#projects .cursor').getBoundingClientRect().left - $('#projects .ps').getBoundingClientRect().right) < 20 ? '' : 'gap between prompt and cursor'"),
+    # Long chips, dated entries and the results chart must not widen a phone screen.
+    "no-hscroll-360": ("/", "", 360, FAST, None,
+        "document.documentElement.scrollWidth<=innerWidth ? '' : `page is ${document.documentElement.scrollWidth}px wide at ${innerWidth}px`"),
 }
 # Important 4: nav must fit inside the content column at common phone widths.
 for w in (360, 375, 384, 390, 414, 768):

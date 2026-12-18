@@ -69,7 +69,7 @@ Write in sentence case. Prompts and nav are lowercase, like real shell commands.
 ## Components
 
 ### Nav
-`~/valtas.dev` on the left goes to the home page; it carries `aria-label="valtas.dev home"` because it shortens to `~/` on small phones. Links on the right: `projects`, `about`, `contact`. On hover a link turns `--ink`, and a mint `./` fades in before it. There's a 1px `--line` rule under the nav. The same nav appears on every page; on tool pages the home link still reads `~/valtas.dev`.
+`~/valtas.dev` on the left goes to the home page; it carries `aria-label="valtas.dev home"` because it shortens to `~/` on small phones. Links on the right: `projects`, `cv`, `contact`. (`cv` jumps to the `#cv` wrapper around education, experience, skills, honors and service.) On hover a link turns `--ink`, and a mint `./` fades in before it. There's a 1px `--line` rule under the nav. The same nav appears on every page; on tool pages the home link still reads `~/valtas.dev`.
 
 ### Prompt heading
 ```html
@@ -83,7 +83,7 @@ Write in sentence case. Prompts and nav are lowercase, like real shell commands.
 
 ### Card
 - Background `--surface` at 85% opacity, a 1px `--line` border, 10px radius, padding 1.4rem × 1.5rem.
-- Contents, top to bottom: tag, title, one- or two-sentence description, then the metadata line.
+- Contents, top to bottom: tag, title, one- to three-sentence description, then the metadata line. An optional second metadata line (`.meta.stack`) lists methods or tools; it sits 0.2rem under the first.
 - **Hover:**
   - the border turns mint;
   - the card lifts 3px;
@@ -95,6 +95,23 @@ Write in sentence case. Prompts and nav are lowercase, like real shell commands.
 - The cobalt phthalocyanine skeleton in mint: 3.5px round-capped bonds, dashed 2px Co–N bonds, and N labels on `--bg` circles. Co is a solid mint circle with `--bg` text.
 - It's inline SVG with `role="img"` and an `aria-label`.
 - A blurred mint halo (r 60, blur 18px) sits behind the Co.
+
+### Dated entries (`.entries`)
+For education, experience, honors and service. An `<ol class="entries">` of `<li>`: a `.when` span, then a block with an `h3` and short `<p>`s.
+- Two columns: 9.5rem for `.when` (mono 0.8rem, `--mute`), then the text. The `h3` is sans 1.0625rem 700 `--ink`; lines below are 0.95rem `--soft`.
+- Below 48rem the date stacks above the text.
+- One idea per line. If an entry needs a paragraph, it's a project card instead.
+
+### Skill chips (`.chips`)
+Groups of short labels under a mono `h3` (0.8rem, `--mute`, lowercase). Each chip: mono 0.8rem, `--soft` text, 1px `--line` border, 6px radius. **Chips are never mint**: there can be many of them, and mint marks what is alive. Two groups per row, one on phones.
+
+### Results chart (`.chart`)
+A horizontal bar chart built from HTML, not SVG, so its labels stay readable on phones.
+- Each `.row` has a label, a `.track` and a value. The bar width comes from `--v` against the axis maximum in the CSS (0.3 for the current chart; change both together).
+- Bars are 14px tall with a 4px rounded end. Mint is the result; `.bar.ref` (`--mute`) is the reference to compare against.
+- Gridlines are 1px `--line` at each tick, and tick labels sit under the track.
+- The bars are `aria-hidden`. A `.sr-only` `<table>` with a caption carries the same numbers for screen readers. Each row's `title` gives a native hover tooltip.
+- A `figcaption` (sans 0.85rem `--mute`) states the method and what the reader should and shouldn't take from the numbers.
 
 ### Links in prose
 Mint text with no underline at rest. A 1px mint underline appears on hover. Keyboard focus shows a 2px mint outline with a 3px offset (`:focus-visible`), on every interactive element.
