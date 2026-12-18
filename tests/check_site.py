@@ -551,6 +551,33 @@ def test_no_private_contact_info():
                 f"{p.relative_to(ROOT)}: email address outside valtas.dev: {m.group()!r}"
 
 
+SECRET = re.compile(
+    r"-----BEGIN [A-Z ]*PRIVATE KEY-----"            # SSH / TLS private keys
+    r"|AKIA[0-9A-Z]{16}"                              # AWS access key id
+    r"|gh[pousr]_[A-Za-z0-9]{36,}|github_pat_\w{22,}"  # GitHub tokens
+    r"|sk-ant-[\w-]{20,}|sk-[\w-]{32,}"               # Anthropic / OpenAI keys
+    r"|AIza[\w-]{35}"                                 # Google API key
+    r"|xox[baprs]-[A-Za-z0-9-]{10,}"                  # Slack token
+    r"""|(?:api[_-]?key|secret|token|passw(?:or)?d)["']?\s*[:=]\s*["'][^"'\s]{12,}""",  # key = "long literal"
+    re.I)
+SECRET_FILE = re.compile(r"(^|/)(\.env(\..*)?|.*\.pem|.*\.key|id_rsa.*|id_ed25519.*|credentials\.json|\.npmrc|\.netrc)$")
+
+
+def test_no_secrets():
+    """No API keys, tokens, private keys or .env-style files in the public repo."""
+    for p in tracked_text_files():
+        rel = str(p.relative_to(ROOT))
+        assert not SECRET_FILE.search(rel), f"{rel}: secrets-type file is tracked; untrack it and add it to .gitignore"
+        m = SECRET.search(p.read_text(encoding="utf-8", errors="replace"))
+        assert not m, f"{rel}: looks like a secret: {m.group()[:12]}…"
+
+
+def test_gitignore_blocks_secret_files():
+    ignore = (ROOT / ".gitignore").read_text()
+    for pattern in (".env", ".env.*", "*.pem", "*.key"):
+        assert re.search(rf"^{re.escape(pattern)}$", ignore, re.M), f".gitignore should list {pattern}"
+
+
 # ---------------- runner ----------------
 
 def main():
