@@ -265,14 +265,26 @@ def test_cards():
 def test_home_content():
     text = (ROOT / "index.html").read_text(encoding="utf-8")
     for needle in ("Vasili Valtas", "Prof. Julien Panetier", "on a team", "mailto:vasili@valtas.dev",
-                   '<link rel="canonical" href="https://valtas.dev/">'):
+                   '<link rel="canonical" href="https://valtas.dev/">', "Computational Chemistry concentration",
+                   "STEM Nova", "TPSSh", "Support, not curvature"):
         assert needle in text, f"index.html is missing {needle!r}"
     tags = page(ROOT / "index.html").tags
-    hrefs = {a.get("href") for _, a in tags}
+    nav_hrefs = [a.get("href") for t, a in tags if t == "a" and a.get("href", "").startswith("#")]
     ids = {a.get("id") for _, a in tags}
-    for name in ("projects", "about", "contact"):
-        assert f"#{name}" in hrefs, f"nav link #{name} missing"
+    for name in ("projects", "cv", "contact"):
+        assert f"#{name}" in nav_hrefs, f"nav link #{name} missing"
+    for name in ("projects", "results", "cv", "education", "experience", "skills", "honors", "service", "about", "contact"):
         assert name in ids, f"section id {name} missing"
+
+
+def test_no_thesis_numbers():
+    """Unpublished thesis work is described in general terms only: no energies or other results in its card.
+    (Mechanism-specific words are blocked by the owner's local pre-push hook, so they aren't listed in this public file.)"""
+    text = (ROOT / "index.html").read_text(encoding="utf-8")
+    m = re.search(r'<div class="card" id="thesis">(.*?)</div>', text, re.S)
+    assert m, "thesis card (id=thesis) not found"
+    for unit in ("kcal", "eV", "Å", "kJ", "%"):
+        assert unit not in m.group(1), f"thesis card mentions {unit!r}: keep it general"
 
 
 def test_meta():
@@ -496,6 +508,47 @@ def test_robots():
     assert "Sitemap: https://valtas.dev/sitemap.xml" in text, "robots.txt must point at the sitemap"
     assert re.search(r"^User-agent: \*$", text, re.M) and not re.search(r"^Disallow: /\s*$", text, re.M), \
         "robots.txt must not block the site"
+
+
+def nav_links(path):
+    """The nav's section links, with any leading '/' dropped (other pages link to /#projects)."""
+    links = re.search(r'<nav class="site">.*?<div class="links">(.*?)</div>', path.read_text(encoding="utf-8"), re.S).group(1)
+    return [h.lstrip("/") for h in re.findall(r'href="([^"]+)"', links)]
+
+
+def test_nav_same_everywhere():
+    """Every page, including the tool template, shows the home page's nav links."""
+    home = nav_links(ROOT / "index.html")
+    for rel in ("404.html", "tools/_template/index.html"):
+        assert nav_links(ROOT / rel) == home, f"{rel} nav {nav_links(ROOT / rel)} differs from home {home}"
+
+
+# ---------------- privacy ----------------
+
+# US phone formats: area code in parentheses, dashes or dots throughout, or a +1 prefix. Three numbers separated only
+# by spaces (screen widths in tests/screenshots.sh) are not treated as a phone.
+PHONE = re.compile(r"(?<![\w.])(?:\(\d{3}\)\s?\d{3}[ .-]\d{4}|\d{3}([.-])\d{3}\1\d{4}|\+1[ .-]?\d{3}[ .-]\d{3}[ .-]\d{4})(?![\w.])")
+EMAIL = re.compile(r"[\w.+-]+@([\w-]+(?:\.[\w-]+)+)")
+ALLOWED_EMAIL_DOMAINS = {"valtas.dev", "users.noreply.github.com"}
+
+
+def tracked_text_files():
+    out = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, capture_output=True, check=True).stdout
+    for name in out.decode().split("\0"):
+        p = ROOT / name
+        if name and p.suffix not in {".woff2", ".png"} and p.is_file():
+            yield p
+
+
+def test_no_private_contact_info():
+    """The repo is public: no phone numbers, and no email address except @valtas.dev, in any tracked file."""
+    for p in tracked_text_files():
+        text = p.read_text(encoding="utf-8", errors="replace")
+        m = PHONE.search(text)
+        assert not m, f"{p.relative_to(ROOT)}: looks like a phone number: {m.group()!r}"
+        for m in EMAIL.finditer(text):
+            assert m.group(1).lower() in ALLOWED_EMAIL_DOMAINS, \
+                f"{p.relative_to(ROOT)}: email address outside valtas.dev: {m.group()!r}"
 
 
 # ---------------- runner ----------------
