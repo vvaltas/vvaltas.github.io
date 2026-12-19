@@ -6,7 +6,8 @@
 <title>CV · Vasili Valtas</title>
 <meta name="description" content="Vasili Valtas’s CV: education, research experience, skills, honors and service.">
 <link rel="canonical" href="https://valtas.dev/cv/">
-<meta name="theme-color" content="#0a0f14">
+<meta name="theme-color" content="#0a0f14" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5f8fa" media="(prefers-color-scheme: light)">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Vasili Valtas · CV">
 <meta property="og:description" content="Vasili Valtas’s CV: education, research experience, skills, honors and service.">
@@ -17,19 +18,21 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14.5' fill='%230a0f14' stroke='%234fe0b5' stroke-width='1.5'/%3E%3Cpath d='M9 10l7 13 7-13' fill='none' stroke='%234fe0b5' stroke-width='3'/%3E%3C/svg%3E">
 <link rel="preload" href="/assets/fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<script>try{const t=localStorage.getItem('theme');if(t==='light'||t==='dark'){document.documentElement.dataset.theme=t;const c=document.querySelector('meta[name="theme-color"][media*="'+t+'"]');if(c){const bg=c.content;for(const m of document.querySelectorAll('meta[name="theme-color"]'))m.content=bg}}}catch(e){}document.documentElement.classList.add('theme-js')</script>
 <link rel="stylesheet" href="/assets/css/site.css">
 <script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const r=document.documentElement;r.classList.add('js');setTimeout(()=>{if(!r.dataset.motion)r.classList.remove('js')},4000)}</script>
 <script src="/assets/js/site.js" defer onerror="document.documentElement.classList.remove('js')"></script>
+<script src="/assets/js/theme.js" defer onerror="document.documentElement.classList.remove('theme-js')"></script>
 </head>
 <body>
 <div class="wrap">
 
-<nav class="site"><a class="home" href="/" aria-label="valtas.dev home">~/<span>valtas.dev</span></a><div class="links"><a href="/#projects">projects</a><a href="/cv/">cv</a><a href="/#contact">contact</a></div></nav>
+<nav class="site"><a class="home" href="/" aria-label="valtas.dev home">~/<span>valtas.dev</span></a><div class="links"><a href="/#projects">projects</a><a href="/cv/">cv</a><a href="/#contact">contact</a><button class="theme" type="button" aria-label="Switch between light and dark mode"><span aria-hidden="true"></span></button></div></nav>
 
 <main>
 <section class="page-head">
   <h1 class="prompt"><span class="sr-only">CV</span><span aria-hidden="true"><span class="ps">vasili@valtas:~$</span> <span class="cmd" data-type data-speed="70">cat cv.txt</span><span class="cursor"></span></span></h1>
-  <p class="lede">Chemistry student at Binghamton University, working on computational catalysis and machine-learned potentials. Graduating in May 2027.</p>
+  <p class="lede">Chemistry student at Binghamton University, working on computational catalysis and machine-learned potentials. Graduating in May 2027 and applying to PhD programs for fall 2027.</p>
 </section>
 
 <section id="education">
@@ -53,7 +56,7 @@
   <ol class="entries">
     <li><span class="when">Jan 2026 – now</span><div>
       <h3>Research aide, Panetier Computational Catalysis Group</h3>
-      <p>Binghamton University, through the SUNY Research Foundation. Leading a mechanistic DFT study of electrochemical nitrate reduction on cobalt phthalocyanine, and writing the cluster tooling behind it.</p>
+      <p>Binghamton University, through the SUNY Research Foundation. Carrying out my honors-thesis DFT study of electrochemical nitrate reduction on cobalt phthalocyanine, and writing the cluster tooling behind it.</p>
     </div></li>
     <li><span class="when">Jan – Dec 2025</span><div>
       <h3>Undergraduate researcher, Mallojjala Group</h3>
@@ -66,6 +69,28 @@
   </ol>
 </section>
 
+<section id="selected-projects">
+  <h2 class="prompt"><span class="sr-only">Selected projects</span><span aria-hidden="true"><span class="ps">vasili@valtas:~$</span> <span class="cmd">cat projects.txt</span></span></h2>
+  <ol class="entries">
+    <li><span class="when">fall 2026</span><div>
+      <h3><a href="/results/support-not-curvature/">Support, not curvature</a></h3>
+      <p>Course project, Computational Materials Physics. Whether nanotube curvature changes nitrate binding on cobalt phthalocyanine: DFT, QM/MM and QM/MM molecular dynamics in ORCA and Quantum ESPRESSO.</p>
+    </div></li>
+    <li><span class="when">2026</span><div>
+      <h3>Benchmarking a universal ML potential</h3>
+      <p>Independent project. Tested Meta’s UMA against my own DFT data on reduced cobalt phthalocyanine: close geometries, unreliable reaction and spin-state energies.</p>
+    </div></li>
+    <li><span class="when">2026</span><div>
+      <h3>Cluster automation</h3>
+      <p>Bash and Python tooling for SLURM submission, checkpoint restarts and parsing Gaussian output on the Spiedie cluster.</p>
+    </div></li>
+    <li><span class="when">2023 – 2024</span><div>
+      <h3>Low-cost arsenic testing</h3>
+      <p>Tompkins Cortland Community College. Team project building an inexpensive potentiostat for arsenic in water; I assembled the instrument, ran the detection-limit tests and analyzed the data.</p>
+    </div></li>
+  </ol>
+</section>
+
 <section id="skills">
   <h2 class="prompt"><span class="sr-only">Skills</span><span aria-hidden="true"><span class="ps">vasili@valtas:~$</span> <span class="cmd">cat skills.txt</span></span></h2>
   <div class="skills">
@@ -74,12 +99,8 @@
       <ul class="chips"><li>Gaussian 16</li><li>ORCA</li><li>Quantum ESPRESSO</li><li>geometry optimization</li><li>relaxed PES scans</li><li>transition-state searches</li><li>frequency analysis</li><li>SCF &amp; stability diagnostics</li><li>open-shell metal centers</li><li>SLURM (Spiedie, SDSC)</li></ul>
     </div>
     <div class="skill-group">
-      <h3>machine learning for chemistry</h3>
-      <ul class="chips"><li>FairChem / UMA</li><li>PyTorch</li></ul>
-    </div>
-    <div class="skill-group">
-      <h3>programming</h3>
-      <ul class="chips"><li>Python</li><li>Bash</li><li>Linux</li><li>Git</li></ul>
+      <h3>programming &amp; machine learning</h3>
+      <ul class="chips"><li>Python</li><li>PyTorch</li><li>FairChem / UMA</li><li>Bash</li><li>Linux</li><li>Git</li></ul>
     </div>
     <div class="skill-group">
       <h3>laboratory</h3>

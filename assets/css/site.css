@@ -1,4 +1,4 @@
-/* valtas.dev: Dark lab. See docs/style-guide.md for every value here. */
+/* valtas.dev: Dark lab, with a light mode. See docs/style-guide.md for every value here. */
 
 @font-face{font-family:"Schibsted Grotesk";src:url(/assets/fonts/schibsted-grotesk.woff2) format("woff2");font-weight:400 900;font-display:swap}
 @font-face{font-family:"JetBrains Mono";src:url(/assets/fonts/jetbrains-mono-400.woff2) format("woff2");font-weight:400;font-display:swap}
@@ -19,9 +19,53 @@
   --mint-dim:rgba(79,224,181,.14);
   --card-bg:rgba(16,24,32,.85);
   --glow:rgba(79,224,181,.35);
+  --name:#fff;
+  --halo:#4fe0b5;
+  --dial:0deg;
   --sans:"Schibsted Grotesk",system-ui,sans-serif;
   --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
   --ease:cubic-bezier(.2,.7,.2,1);
+}
+
+/* Light mode: graph paper on a light page. The OS picks (no stored choice), or the nav toggle sets data-theme.
+   The two blocks below must stay identical: tests/check_site.py, test_light_tokens_match. */
+:root[data-theme="light"]{
+  color-scheme:light;
+  --bg:#f5f8fa;
+  --surface:#ffffff;
+  --line:#d3dce3;
+  --grid:#e5ecf0;
+  --grid-hot:#c3d3dd;
+  --ink:#0f1a24;
+  --soft:#3b4d5c;
+  --mute:#5a6c7b;
+  --mint:#00775a;
+  --mint-dim:rgba(0,119,90,.14);
+  --card-bg:rgba(255,255,255,.85);
+  --glow:rgba(0,119,90,.3);
+  --name:#0a0f14;
+  --halo:#4fe0b5;
+  --dial:180deg;
+}
+@media (prefers-color-scheme:light){
+  :root:not([data-theme="dark"]){
+    color-scheme:light;
+    --bg:#f5f8fa;
+    --surface:#ffffff;
+    --line:#d3dce3;
+    --grid:#e5ecf0;
+    --grid-hot:#c3d3dd;
+    --ink:#0f1a24;
+    --soft:#3b4d5c;
+    --mute:#5a6c7b;
+    --mint:#00775a;
+    --mint-dim:rgba(0,119,90,.14);
+    --card-bg:rgba(255,255,255,.85);
+    --glow:rgba(0,119,90,.3);
+    --name:#0a0f14;
+    --halo:#4fe0b5;
+    --dial:180deg;
+  }
 }
 
 /* ---------- base ---------- */
@@ -38,7 +82,7 @@ body::after{--g:var(--grid-hot);
 a{color:inherit;text-decoration:none}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0}
 :focus-visible{outline:2px solid var(--mint);outline-offset:3px;border-radius:2px}
-p a,.about a,footer.site a{color:var(--mint);border-bottom:1px solid transparent;transition:border-color .2s}
+p a,.about a,.entries h3 a,footer.site a{color:var(--mint);border-bottom:1px solid transparent;transition:border-color .2s}
 
 /* ---------- nav ---------- */
 nav.site{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.75rem 0;border-bottom:1px solid var(--line);font:400 .875rem var(--mono);color:var(--mute)}
@@ -46,11 +90,16 @@ nav.site .home{color:var(--mint);font-weight:600;white-space:nowrap;padding:.5re
 nav.site .links{white-space:nowrap}
 nav.site .links a{position:relative;display:inline-block;margin-left:1.75rem;padding:.5rem 0;transition:color .2s}
 nav.site .links a::before{content:"./";content:"./" / "";position:absolute;right:100%;color:var(--mint);opacity:0;transition:opacity .2s}
+/* Theme toggle: a half-filled dial, shown only when the head script ran (no dead button without JS). */
+nav.site .theme{display:none;margin-left:1.1rem;padding:.5rem .45rem;font:inherit;color:inherit;background:none;border:0;cursor:pointer;vertical-align:top;transition:color .2s}
+.theme-js nav.site .theme{display:inline-block}
+nav.site .theme span{display:block;width:.85em;height:.85em;margin:.2em 0;border:1.5px solid currentColor;border-radius:50%;
+  background:linear-gradient(90deg,currentColor 50%,transparent 50%);transform:rotate(var(--dial));transition:transform .35s var(--ease)}
 
 /* ---------- hero ---------- */
 header.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:3rem;align-items:center;padding:5rem 0 4.5rem}
 .eyebrow{font:400 .875rem var(--mono);color:var(--mint);min-height:1.4em}
-h1{font-size:clamp(3rem,7vw,5rem);line-height:1;letter-spacing:-.035em;font-weight:700;color:#fff;margin:.6rem 0 1.4rem}
+h1{font-size:clamp(3rem,7vw,5rem);line-height:1;letter-spacing:-.035em;font-weight:700;color:var(--name);margin:.6rem 0 1.4rem}
 .lede{font-size:1.25rem;line-height:1.55;color:var(--soft);max-width:32rem}
 
 /* ---------- molecule ---------- */
@@ -62,13 +111,14 @@ svg.mol{width:100%;max-width:24rem;height:auto;margin:auto;display:block;color:v
 .mol .atom{transform-box:fill-box;transform-origin:center}
 .mol .co circle{fill:currentColor}
 .mol .co text{fill:var(--bg)}
-.mol .halo{fill:var(--mint);opacity:.25;filter:blur(18px)}
+.mol .halo{fill:var(--halo);opacity:.25;filter:blur(18px)}
 
 /* ---------- sections and prompts ---------- */
 section{padding:3rem 0;border-top:1px solid var(--line)}
 .prompt{font:400 1rem/1.6 var(--mono);letter-spacing:normal;color:var(--mute);margin-bottom:1.5rem;min-height:1.6em;overflow-wrap:anywhere}
 .prompt .ps{color:var(--mint)}
 .prompt .cmd{display:inline-block}
+.prompt .cmd.wraps{display:inline} /* a long command (the 404 path) wraps with the cursor at its end */
 .cursor{display:inline-block;width:.6em;height:1.15em;background:var(--mint);vertical-align:-.2em;margin-left:.15em;animation:blink 1.05s step-end infinite}
 @keyframes blink{50%{opacity:0}}
 .term-out{font:400 .95rem var(--mono);color:var(--mute)}
@@ -111,6 +161,9 @@ section.page-head{border-top:0;padding-top:4rem}
 .chart .ticks span:last-child{transform:translateX(-1.2em)}
 .chart figcaption{margin-top:.9rem;font-size:.85rem;line-height:1.5;color:var(--mute)}
 .meta-line{margin-top:1.5rem;font:400 .8rem/1.5 var(--mono);color:var(--mute)}
+.results .lede+.prose{margin-top:1.25rem}
+.lede strong,.limits strong{color:var(--ink);font-weight:600}
+.limits{margin-top:1.5rem;font-size:.95rem}
 
 /* ---------- cv: dated entries and skill chips ---------- */
 .entries{list-style:none;padding:0;display:grid;gap:1.5rem;max-width:50rem}
@@ -142,11 +195,12 @@ button.primary{font:500 .95rem var(--mono);color:var(--bg);background:var(--mint
 @media (hover:hover){
   nav.site .links a:hover{color:var(--ink)}
   nav.site .links a:hover::before{opacity:1}
+  nav.site .theme:hover{color:var(--ink)}
   .card:hover{border-color:var(--mint);transform:translateY(-3px);box-shadow:0 0 0 1px var(--mint-dim),0 10px 30px -10px var(--glow)}
   .js .grid[data-stagger] .card.in:not(.empty):hover{transform:translateY(-3px)}
   a.card:hover .arrow{opacity:1;transform:none}
-  .card.empty:hover{border-color:var(--line);transform:none;box-shadow:none}
-  p a:hover,.about a:hover,footer.site a:hover{border-color:var(--mint)}
+  .card.empty:hover,.card.static:hover{border-color:var(--line);transform:none;box-shadow:none}
+  p a:hover,.about a:hover,.entries h3 a:hover,footer.site a:hover{border-color:var(--mint)}
   button.primary:hover{filter:brightness(1.08)}
   .chart .row:hover .bar{filter:brightness(1.2)}
 }
@@ -154,6 +208,8 @@ button.primary{font:500 .95rem var(--mono);color:var(--bg);background:var(--mint
 /* ---------- motion start states: only when site.js will animate (html.js) ---------- */
 .js [data-type]{opacity:0}
 .js [data-type].on{opacity:1}
+/* Before site.js empties a typed prompt, take it out of the line so the cursor already sits right after the prompt. */
+.js .prompt [data-type]:not(.on){display:none}
 .js .grid[data-stagger] .card{opacity:0;transform:translateY(10px)}
 .js .grid[data-stagger] .card.in{opacity:1;transform:none;transition:opacity .45s var(--ease),transform .45s var(--ease),border-color .25s,box-shadow .25s}
 .js .mol .bonds{visibility:hidden}
@@ -168,6 +224,7 @@ button.primary{font:500 .95rem var(--mono);color:var(--bg);background:var(--mint
   .grid{grid-template-columns:1fr}
   nav.site{font-size:.8rem}
   nav.site .links a{margin-left:.8rem}
+  nav.site .theme{margin-left:.45rem}
   section{padding:2.5rem 0}
   section.page-head{padding-top:2.5rem}
   .card{padding:1.25rem}
@@ -183,4 +240,32 @@ button.primary{font:500 .95rem var(--mono);color:var(--bg);background:var(--mint
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
   .mol .halo{opacity:.25!important}
+}
+
+/* ---------- print: the light page, whatever the screen theme ----------
+   Browsers drop backgrounds when printing, so dark-mode text would land pale on white paper. The tokens below are the
+   light ones, a third copy of the two blocks at the top (tests/check_site.py, test_light_tokens_match). */
+@media print{
+  :root{
+    color-scheme:light;
+    --bg:#f5f8fa;
+    --surface:#ffffff;
+    --line:#d3dce3;
+    --grid:#e5ecf0;
+    --grid-hot:#c3d3dd;
+    --ink:#0f1a24;
+    --soft:#3b4d5c;
+    --mute:#5a6c7b;
+    --mint:#00775a;
+    --mint-dim:rgba(0,119,90,.14);
+    --card-bg:rgba(255,255,255,.85);
+    --glow:rgba(0,119,90,.3);
+    --name:#0a0f14;
+    --halo:#4fe0b5;
+    --dial:180deg;
+  }
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  nav.site .theme,body::before,body::after,.mol .halo{display:none!important}
+  .card{box-shadow:none}
+  .chart .track,.chart .bar,button.primary{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }

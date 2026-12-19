@@ -6,7 +6,8 @@
 <title>Vasili Valtas, computational chemistry</title>
 <meta name="description" content="Vasili Valtas is a chemistry student at Binghamton University working on computational catalysis and machine-learned potentials.">
 <link rel="canonical" href="https://valtas.dev/">
-<meta name="theme-color" content="#0a0f14">
+<meta name="theme-color" content="#0a0f14" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5f8fa" media="(prefers-color-scheme: light)">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Vasili Valtas">
 <meta property="og:description" content="Computational catalysis and machine-learned potentials at Binghamton University.">
@@ -17,20 +18,22 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14.5' fill='%230a0f14' stroke='%234fe0b5' stroke-width='1.5'/%3E%3Cpath d='M9 10l7 13 7-13' fill='none' stroke='%234fe0b5' stroke-width='3'/%3E%3C/svg%3E">
 <link rel="preload" href="/assets/fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<script>try{const t=localStorage.getItem('theme');if(t==='light'||t==='dark'){document.documentElement.dataset.theme=t;const c=document.querySelector('meta[name="theme-color"][media*="'+t+'"]');if(c){const bg=c.content;for(const m of document.querySelectorAll('meta[name="theme-color"]'))m.content=bg}}}catch(e){}document.documentElement.classList.add('theme-js')</script>
 <link rel="stylesheet" href="/assets/css/site.css">
 <script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const r=document.documentElement;r.classList.add('js');setTimeout(()=>{if(!r.dataset.motion)r.classList.remove('js')},4000)}</script>
 <script src="/assets/js/site.js" defer onerror="document.documentElement.classList.remove('js')"></script>
+<script src="/assets/js/theme.js" defer onerror="document.documentElement.classList.remove('theme-js')"></script>
 </head>
 <body>
 <div class="wrap">
 
-<nav class="site"><a class="home" href="/" aria-label="valtas.dev home">~/<span>valtas.dev</span></a><div class="links"><a href="#projects">projects</a><a href="/cv/">cv</a><a href="#contact">contact</a></div></nav>
+<nav class="site"><a class="home" href="/" aria-label="valtas.dev home">~/<span>valtas.dev</span></a><div class="links"><a href="#projects">projects</a><a href="/cv/">cv</a><a href="#contact">contact</a><button class="theme" type="button" aria-label="Switch between light and dark mode"><span aria-hidden="true"></span></button></div></nav>
 
 <header class="hero">
   <div>
     <p class="eyebrow"><span class="sr-only">Computational chemistry</span><span aria-hidden="true" data-type data-speed="38">// computational chemistry</span></p>
     <h1>Vasili Valtas</h1>
-    <p class="lede">I’m a senior chemistry student at Binghamton University. I use quantum chemistry and machine-learned potentials to study how catalysts work.</p>
+    <p class="lede">I’m a senior chemistry student at Binghamton University, applying to PhD programs for fall 2027. I use density functional theory to study how molecular catalysts work, and I test where machine-learned potentials can and can’t replace it.</p>
   </div>
   <svg class="mol" viewBox="-240 -240 480 480" role="img" aria-label="Skeletal structure of cobalt phthalocyanine, the catalyst I study">
     <title>Cobalt phthalocyanine, the catalyst I study</title>
@@ -64,18 +67,18 @@
     </div>
     <a class="card" href="/results/support-not-curvature/">
       <span class="arrow" aria-hidden="true">→</span>
-      <span class="tag">project</span>
+      <span class="tag">course project</span>
       <h3>Support, not curvature</h3>
-      <p>Does a curved carbon nanotube change how cobalt phthalocyanine binds nitrate, compared with flat graphene? Barely. Any carbon support makes binding easier, because about one electron moves from the catalyst onto the support. The tube’s curvature hardly matters.</p>
+      <p>Does a curved carbon nanotube change how cobalt phthalocyanine binds nitrate, compared with flat graphene? Barely. Any carbon support makes binding easier, and the cause is electronic: about one electron moves from the catalyst onto the support. The tube’s curvature hardly matters.</p>
       <p class="meta">Computational Materials Physics · fall 2026</p>
       <p class="meta stack">ORCA · Quantum ESPRESSO · QM/MM · QM/MM molecular dynamics</p>
     </a>
     <div class="card">
       <span class="tag">research</span>
       <h3>Testing a universal ML potential</h3>
-      <p>I benchmarked UMA, Meta’s universal interatomic potential, against my own DFT data on reduced cobalt phthalocyanine. Its geometries come out close to DFT. Its reaction and spin-state energies don’t: on every step I compared, it got the sign wrong, off by 7 to 17 kcal/mol. I use it to pre-optimize structures, not for energies.</p>
+      <p>I benchmarked UMA, Meta’s universal machine-learned interatomic potential, against my own TPSSh calculations on reduced cobalt phthalocyanine. Its geometries come out close to DFT. Its reaction and spin-state energies don’t: on every step I compared, it disagreed with my DFT in sign, by 7 to 17 kcal/mol. Part of that gap is the reference itself, since cobalt spin-state energies depend strongly on the functional. I use UMA to pre-optimize structures and DFT for energies.</p>
       <p class="meta">independent project · 2026</p>
-      <p class="meta stack">FairChem UMA · PyTorch · DFT reference data</p>
+      <p class="meta stack">FairChem UMA · PyTorch · TPSSh reference data</p>
     </div>
     <div class="card">
       <span class="tag">tooling</span>
@@ -95,10 +98,6 @@
       <h3>Low-cost arsenic testing</h3>
       <p>Worked on a team developing an inexpensive potentiostat for testing water for arsenic. I assembled the instrument, prepared the samples, ran the detection-limit tests and analyzed the data.</p>
       <p class="meta">Tompkins Cortland Community College</p>
-    </div>
-    <div class="card empty">
-      <span class="tag">tools/</span>
-      <p>Empty for now. Calculators and tools I build will show up here.</p>
     </div>
   </div>
 </section>

@@ -42,7 +42,7 @@ The home page is thin: four short project cards and one line about the future. T
   - A short write-up of the class project: three findings (support helps, curvature barely matters, the effect is ~1 electron of charge transfer), plus the MD bending trend.
   - One inline SVG chart: TPSSh nitrate binding free energy for bare CoPc vs the four supports. The supports are mint and bare is muted. Values are labeled, and each bar has a native `<title>` tooltip.
   - A screen-reader table with the same values.
-  - The data comes from the project's own tables (TPSSh ΔE + 0.545 eV transferred correction): bare +0.29, graphene +0.12, CNT(12,12) +0.12, CNT(8,8) +0.12, CNT(6,6) +0.08 eV.
+  - The data comes from the project’s own tables (TPSSh free energies): bare +0.29, graphene +0.12, CNT(12,12) +0.12, CNT(8,8) +0.12, CNT(6,6) +0.08 eV.
   - No files or figures are copied from the project repos.
 - **New sections**, each a prompt heading with a plain screen-reader name:
   - `cat education.txt`: Binghamton BS (computational chemistry concentration, May 2027), thesis title and advisor, coursework; TC3 2023–2024.

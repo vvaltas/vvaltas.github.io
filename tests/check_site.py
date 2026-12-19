@@ -8,7 +8,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parent.parent
-SKIP_DIRS = {"docs", "tests", ".superpowers", ".git"}
+SKIP_DIRS = {"docs", "tests", ".superpowers", ".git", ".claude"}
 
 
 def published(pattern):
@@ -82,13 +82,47 @@ def test_root_relative_assets():
 URL = re.compile(r"https?://[^\s\"')<>]+")
 
 
+# A citation link is the one allowed off-site URL: https://doi.org/... as the href of an <a>, which the browser
+# never fetches on its own. Anywhere else (src, <link href>, CSS url(), ping, JS, comments) it still counts.
+DOI_LINK = re.compile(r'<a\b[^>]*?\shref="(https://doi\.org/[^"\s<>]+)"', re.I)
+INERT = re.compile(r"<script\b.*?</script>|<style\b.*?</style>|<!--.*?-->", re.S | re.I)
+
+
+def third_party_urls(text, kind):
+    """Off-site URLs in one file's text. kind is 'html', 'css' or 'js'."""
+    allowed = []
+    if kind == "html":
+        inert = [m.span() for m in INERT.finditer(text)]
+        for m in DOI_LINK.finditer(text):
+            if not any(a <= m.start() < b for a, b in inert):
+                allowed.append(m.span(1))
+    out = []
+    for m in URL.finditer(text):
+        url = m.group()
+        if url.startswith("http://www.w3.org/"):
+            continue  # XML namespace identifiers, never fetched
+        if urlparse(url).hostname == "valtas.dev" or m.span() in allowed:
+            continue
+        out.append(url)
+    return out
+
+
+def test_third_party_rule_self_check():
+    doi = "https://doi.org/10.1021/acscatal.3c05540"
+    assert third_party_urls(f'<p><a href="{doi}">Harmon</a></p>', "html") == [], "a doi.org citation link should pass"
+    for bad in (f'<script src="{doi}"></script>', f'<img src="{doi}" alt="">', f'<link rel="stylesheet" href="{doi}">',
+                f'<a href="{doi}" ping="{doi}">x</a>', f'<a href="https://example.com/">x</a>',
+                f'<div style="background:url({doi})"></div>', f'<script>document.write(\'<a href="{doi}">\')</script>',
+                f'<!-- <a href="{doi}">x</a> -->', f'<iframe src="{doi}"></iframe>'):
+        assert third_party_urls(bad, "html"), f"third-party check let through: {bad}"
+    assert third_party_urls(f"a{{background:url({doi})}}", "css"), "doi.org in CSS must fail"
+    assert third_party_urls(f'fetch("{doi}")', "js"), "doi.org in JS must fail"
+
+
 def test_no_third_party():
     for p in published("*.html") + published("*.css") + published("*.js"):
-        for url in URL.findall(p.read_text(encoding="utf-8")):
-            if url.startswith("http://www.w3.org/"):
-                continue  # XML namespace identifiers, never fetched
-            host = urlparse(url).hostname
-            assert host == "valtas.dev", f"{p.relative_to(ROOT)}: third-party URL {url}"
+        bad = third_party_urls(p.read_text(encoding="utf-8"), p.suffix.lstrip("."))
+        assert not bad, f"{p.relative_to(ROOT)}: third-party URL {bad[0]}"
 
 
 # ---------------- Task 2 ----------------
@@ -141,27 +175,160 @@ def test_tokens():
         assert f"{name}:{value};" in decls + ";", f":root missing {name}:{value}"
 
 
+# The only rules allowed to hold literal colors: the dark tokens, and the light tokens in their three copies (one for the
+# toggle's data-theme="light", one for an OS set to light with no stored choice, one for print, since paper is white whatever
+# the screen theme). test_light_tokens_match keeps those in step.
+LIGHT_TOGGLE = ':root[data-theme="light"]'
+LIGHT_OS = (':root:not([data-theme="dark"])', "@media (prefers-color-scheme:light)")
+LIGHT_PRINT = (":root", "@media print")
+
+
+def is_token_block(sel, ctx):
+    ctx = re.sub(r"\s", "", ctx)
+    return (sel == ":root" and not ctx) or (sel == LIGHT_TOGGLE and not ctx) or \
+        any(sel == s and ctx == re.sub(r"\s", "", c) for s, c in (LIGHT_OS, LIGHT_PRINT))
+
+
 def test_hex_only_in_root():
+    """Colors live in the token blocks only: no hex, rgb() or rgba() in any component rule."""
     for sel, decls, ctx in css_rules():
-        if sel == ":root":
+        if is_token_block(sel, ctx):
             continue
-        hexes = re.findall(r"#[0-9a-fA-F]{3,8}\b", decls)
-        if sel == "h1" and hexes == ["#fff"]:
-            continue
-        assert not hexes, f"hard-coded color {hexes} in {sel!r}"
+        colors = re.findall(r"#[0-9a-fA-F]{3,8}\b|rgba?\(", decls)
+        assert not colors, f"hard-coded color {colors} in {sel!r}"
+
+
+def tokens(sel, ctx=""):
+    """Custom properties (and color-scheme) declared by one token block, as {name: value}."""
+    blocks = [d for s, d, c in css_rules() if s == sel and re.sub(r"\s", "", c) == re.sub(r"\s", "", ctx)]
+    assert len(blocks) == 1, f"expected exactly one {sel!r} rule{' in ' + ctx if ctx else ''}, found {len(blocks)}"
+    return dict(re.findall(r"(--[\w-]+|color-scheme):([^;]+)", blocks[0]))
+
+
+THEME_NEUTRAL = {"--sans", "--mono", "--ease"}  # fonts and easing: the same in both themes
+
+
+def dark_tokens():
+    return tokens(":root")
+
+
+def light_tokens():
+    return tokens(LIGHT_TOGGLE)
+
+
+def test_light_tokens_match():
+    """The three light blocks (toggle, OS, print) are identical, and every dark color token has a light counterpart."""
+    toggle = light_tokens()
+    for where in (LIGHT_OS, LIGHT_PRINT):
+        copy = tokens(*where)
+        assert toggle == copy, f"light block in {where[1]} differs from {LIGHT_TOGGLE}: {set(toggle.items()) ^ set(copy.items())}"
+    dark = {k for k in dark_tokens() if k not in THEME_NEUTRAL}
+    assert set(toggle) == dark, f"light theme is missing {sorted(dark - set(toggle))} and has extra {sorted(set(toggle) - dark)}"
+    assert dark_tokens()["color-scheme"] == "dark" and toggle["color-scheme"] == "light", "set color-scheme per theme"
+
+
+def rgb(value, theme):
+    """Resolve a token value (#hex, rgba(), or var(--x)) to (r, g, b, a) in 0..1."""
+    value = value.strip()
+    m = re.fullmatch(r"var\((--[\w-]+)\)", value)
+    if m:
+        return rgb(theme[m.group(1)], theme)
+    m = re.fullmatch(r"#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})", value)
+    if m:
+        h = m.group(1)
+        h = "".join(c * 2 for c in h) if len(h) == 3 else h
+        return tuple(int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)) + (1.0,)
+    m = re.fullmatch(r"rgba\(([\d.]+),([\d.]+),([\d.]+),([\d.]+)\)", value)
+    assert m, f"can't read color {value!r}"
+    r, g, b, a = map(float, m.groups())
+    return (r / 255, g / 255, b / 255, a)
+
+
+def over(top, bottom):
+    """Composite a translucent color over an opaque one."""
+    a = top[3]
+    return tuple(t * a + b * (1 - a) for t, b in zip(top[:3], bottom[:3])) + (1.0,)
+
+
+def luminance(c):
+    """WCAG 2.x relative luminance."""
+    lin = [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c[:3]]
+    return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+
+
+def contrast(a, b):
+    hi, lo = sorted((luminance(a), luminance(b)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def contrast_table(theme):
+    """Every text/background pair the site uses, as {(text, background): ratio}."""
+    bg = rgb(theme["--bg"], theme)
+    grounds = {"--bg": bg, "--surface": rgb(theme["--surface"], theme), "--card-bg": over(rgb(theme["--card-bg"], theme), bg)}
+    out = {}
+    for text in ("--name", "--ink", "--soft", "--mute", "--mint"):
+        for ground, color in grounds.items():
+            out[(text, ground)] = contrast(rgb(theme[text], theme), color)
+    out[("--bg", "--mint")] = contrast(bg, rgb(theme["--mint"], theme))  # primary button and the Co label
+    return out
+
+
+def test_contrast():
+    """WCAG AA (4.5:1) for all text, in both themes: on the page, on cards, and button text on the accent."""
+    for label, theme in (("dark", dark_tokens()), ("light", light_tokens())):
+        for (text, ground), ratio in contrast_table(theme).items():
+            assert ratio >= 4.5, f"{label}: {text} on {ground} is {ratio:.2f}:1, needs 4.5:1"
+
+
+def test_print():
+    """Printing (the CV, mostly) uses the light tokens, since browsers drop backgrounds and dark-mode text would be pale
+    ink on white paper. The print block also drops the toggle, the fixed grid and the halo glow, stops all motion, and
+    keeps the chart's bars (backgrounds) on paper."""
+    rules = [(s, d) for s, d, c in css_rules() if re.sub(r"\s", "", c) == "@mediaprint"]
+    assert rules, "no @media print block"
+    assert tokens(*LIGHT_PRINT) == light_tokens(), "print must use the light tokens"
+    hidden = " ".join(s for s, d in rules if "display:none" in d)
+    for sel in (".theme", "body::before", "body::after", ".halo"):
+        assert sel in hidden, f"print must hide {sel}"
+    joined = " ".join(d for _, d in rules)
+    assert "animation:none" in joined and "transition:none" in joined, "print must stop animation and transition"
+    assert any(".chart .bar" in s and "print-color-adjust:exact" in d for s, d in rules), "print must keep the chart bars"
+
+
+HIDES = re.compile(r"(?:^|[;{])(display:none|visibility:hidden|opacity:0|stroke-dashoffset:1)(?=[;}!]|$)")
+# Rules that may hide something without html.js, each for a stated reason. Keyed by (selector, enclosing at-rule).
+HIDING_ALLOWED = {
+    # The "./" hint before a nav link: CSS-generated decoration, shown on hover; the link text itself is never hidden.
+    ("nav.site .links a::before", ""): "hover-only decoration",
+    # The aria-hidden "→" on a linked card, shown on hover; the card's text is never hidden.
+    (".card .arrow", ""): "hover-only decoration",
+    # The theme toggle does nothing without theme.js, so it is shown only under html.theme-js (test_toggle_hidden_without_js).
+    ("nav.site .theme", ""): "no dead button without JS",
+    # The cursor's blink keyframe: decoration, and reduced motion turns the animation off.
+    ("@keyframes blink", ""): "cursor blink",
+    # On the smallest phones the home link shortens to "~/"; its aria-label still names it (test_home_link_named).
+    ("nav.site .home span", "@media(max-width:23rem)"): "short home link on small phones",
+}
 
 
 def test_hiding_only_under_js():
+    """The page is complete without JS: anything that hides content (display:none, visibility:hidden, opacity:0, an
+    undrawn bond) applies only under html.js, inside @media print, or is one of the listed exceptions."""
     for sel, decls, ctx in css_rules():
-        if "prefers-reduced-motion" in ctx:
+        flat_ctx = re.sub(r"\s", "", ctx)
+        if "prefers-reduced-motion" in ctx or flat_ctx == "@mediaprint":
             continue
-        if re.search(r"opacity:0(;|$|!)", decls) or "stroke-dashoffset:1" in decls:
-            for part in sel.split(","):
-                part = part.strip()
-                # Hover-only decoration (pseudo-elements, the aria-hidden card arrow) is not content.
-                if "::" in part or part.endswith(".arrow"):
-                    continue
-                assert part.startswith(".js "), f"{part!r} hides content without html.js"
+        m = HIDES.search(decls)
+        if not m:
+            continue
+        for part in sel.split(","):
+            part = part.strip()
+            if part.startswith(".js ") or (part, flat_ctx) in HIDING_ALLOWED:
+                continue
+            assert False, f"{part!r}{' in ' + ctx if ctx else ''} hides content ({m.group(1)}) without html.js"
+    for (part, ctx) in HIDING_ALLOWED:
+        assert any(part in [x.strip() for x in s.split(",")] and re.sub(r"\s", "", c) == ctx for s, d, c in css_rules()), \
+            f"stale exception: no rule {part!r} {ctx}"
 
 
 def test_reduced_motion_block():
@@ -185,14 +352,15 @@ def js():
 
 
 def test_js_syntax():
-    src = js()
-    node = shutil.which("node")
-    if not node:
-        print("  note: node not found, test_js_syntax only checked the file exists")
-        return
-    r = subprocess.run([node, "--check", str(ROOT / "assets/js/site.js")], capture_output=True, text=True)
-    assert r.returncode == 0, r.stderr.strip()
-    assert src.strip(), "site.js is empty"
+    for name in ("site.js", "theme.js"):
+        path = ROOT / "assets/js" / name
+        assert path.read_text(encoding="utf-8").strip(), f"{name} is empty"
+        node = shutil.which("node")
+        if not node:
+            print(f"  note: node not found, test_js_syntax only checked {name} exists")
+            continue
+        r = subprocess.run([node, "--check", str(path)], capture_output=True, text=True)
+        assert r.returncode == 0, r.stderr.strip()
 
 
 def test_js_mouse_only():
@@ -218,6 +386,8 @@ def test_pages_link_shared_assets():
             f"{p.relative_to(ROOT)} does not link /assets/css/site.css"
         assert any(t == "script" and a.get("src") == "/assets/js/site.js" and "defer" in a for t, a in tags), \
             f"{p.relative_to(ROOT)} does not load /assets/js/site.js with defer"
+        assert any(t == "script" and a.get("src") == "/assets/js/theme.js" and "defer" in a for t, a in tags), \
+            f"{p.relative_to(ROOT)} does not load /assets/js/theme.js with defer"
 
 
 def test_one_cursor():
@@ -281,6 +451,14 @@ def test_home_content():
         assert name in ids, f"home section id {name} missing"
     for name in ("results", "education", "skills"):
         assert name not in ids, f"#{name} belongs on its own page now, not the home page"
+    assert "card empty" not in text, "the tools/ placeholder card is gone: add a tool's card when one exists"
+
+
+def test_applying_stated():
+    """Admissions readers should learn in the first line that he is applying."""
+    for rel in ("index.html", "cv/index.html"):
+        text = (ROOT / rel).read_text(encoding="utf-8")
+        assert "applying to PhD programs for fall 2027" in text.replace("Applying", "applying"), f"{rel}: say he is applying"
 
 
 def test_cv_page():
@@ -288,15 +466,21 @@ def test_cv_page():
     for needle in ("Computational Chemistry concentration", "STEM Nova", "mailto:vasili@valtas.dev"):
         assert needle in text, f"cv page is missing {needle!r}"
     ids = ids_of("cv/index.html")
-    for name in ("education", "experience", "skills", "honors", "service", "contact"):
+    for name in ("education", "experience", "selected-projects", "skills", "honors", "service", "contact"):
         assert name in ids, f"cv page section id {name} missing"
+    hrefs = [a.get("href") for t, a in page(ROOT / "cv/index.html").tags if t == "a"]
+    assert "/results/support-not-curvature/" in hrefs, "cv page should link to the results page"
 
 
 def test_results_page():
     rel = "results/support-not-curvature/index.html"
     text = (ROOT / rel).read_text(encoding="utf-8")
-    for needle in ("Any carbon support helps", "mailto:vasili@valtas.dev"):
+    for needle in ("Any carbon support helps", "mailto:vasili@valtas.dev", "about 0.2 eV", "def2-TZVP",
+                   "doi.org/10.1021/acscatal.3c05540", "(6,6) CNT", "Limitations"):
         assert needle in text, f"results page is missing {needle!r}"
+    # Thesis-overlapping details are blocked by the owner's local pre-push hook, not listed in this public file.
+    for stale in ("0.13–0.17", "0.17–0.20", "240 jobs", "CNT("):
+        assert stale not in text, f"results page still says {stale!r}"
     table = re.search(r'<table class="sr-only">(.*?)</table>', text, re.S)
     assert table and len(re.findall(r"<td>", table.group(1))) == 10, "results page needs the sr-only table with 5 data rows"
 
@@ -364,6 +548,27 @@ def test_template_exists():
     text = (ROOT / "tools/_template/index.html").read_text(encoding="utf-8")
     assert re.search(r'vasili@valtas:~\$</span>\s*<span class="cmd"[^>]*>\./', text), "template prompt ./<tool> missing"
     assert "<!-- TOOL:" in text, "template has no <!-- TOOL: --> edit markers"
+
+
+def test_template_tool_js_opt_in():
+    """A tool without its own script must not 404 on tool.js: the tag ships commented out under a TOOL: marker."""
+    text = (ROOT / "tools/_template/index.html").read_text(encoding="utf-8")
+    assert not any(t == "script" and a.get("src") == "tool.js" for t, a in Page(text).tags), \
+        "template loads tool.js unconditionally"
+    assert re.search(r"<!-- TOOL:[^>]*tool\.js[^>]*-->\s*<!-- <script src=\"tool\.js\" defer></script> -->", text), \
+        "template needs a TOOL: marker followed by a commented-out tool.js script tag"
+
+
+def test_static_card():
+    """A card that holds a form (.card.static) gets no hover lift, glow or mint border, and the template uses it."""
+    hover = {s: d for sel, d, ctx in css_rules() if re.sub(r"\s", "", ctx) == "@media(hover:hover)" for s in map(str.strip, sel.split(","))}
+    d = hover.get(".card.static:hover", "")
+    assert "transform:none" in d and "box-shadow:none" in d and "border-color:var(--line)" in d, \
+        ".card.static:hover must cancel the lift, glow and mint border"
+    tmpl = page(ROOT / "tools/_template/index.html")
+    assert any(t == "div" and {"card", "static"} <= set(tmpl.classes(a)) for t, a in tmpl.tags), \
+        "the template's form card must be .card.static"
+    assert ".card.static" in (ROOT / "docs/style-guide.md").read_text(encoding="utf-8"), "style guide must document .card.static"
 
 
 # ---------------- Task 6 (found in phone screenshots) ----------------
@@ -570,6 +775,66 @@ def test_nav_same_everywhere():
     home = nav_links(ROOT / "index.html")
     for rel in ("404.html", "tools/_template/index.html", "cv/index.html", "results/support-not-curvature/index.html"):
         assert nav_links(ROOT / rel) == home, f"{rel} nav {nav_links(ROOT / rel)} differs from home {home}"
+
+
+# ---------------- light and dark themes ----------------
+
+def theme_pages():
+    return published("*.html") + [ROOT / "tools/_template/index.html"]
+
+
+TOGGLE = re.compile(r'<button class="theme"[^>]*>.*?</button>', re.S)
+
+
+def test_theme_toggle_everywhere():
+    """One theme toggle, inside the nav, with the same markup on every page and the tool template."""
+    home = TOGGLE.findall((ROOT / "index.html").read_text(encoding="utf-8"))
+    assert len(home) == 1, f"index.html has {len(home)} theme toggles, needs 1"
+    tag = re.match(r"<button[^>]*>", home[0]).group(0)
+    assert 'type="button"' in tag and re.search(r'aria-label="[^"]+"', tag), "the toggle needs type=button and an aria-label"
+    for p in theme_pages():
+        text = p.read_text(encoding="utf-8")
+        nav = re.search(r'<nav class="site">.*?</nav>', text, re.S).group(0)
+        assert TOGGLE.findall(nav) == home, f"{p.relative_to(ROOT)}: nav theme toggle missing or differs from the home page's"
+        assert len(TOGGLE.findall(text)) == 1, f"{p.relative_to(ROOT)}: more than one theme toggle"
+
+
+def test_toggle_hidden_without_js():
+    """No dead button: the toggle shows only under html.theme-js, which the head script adds and theme.js's onerror removes."""
+    rules = css_rules()
+    assert any(s == "nav.site .theme" and "display:none" in d and not c for s, d, c in rules), "toggle must be display:none by default"
+    assert any(s.startswith(".theme-js ") and ".theme" in s and "display:" in d and "display:none" not in d for s, d, c in rules), \
+        "toggle must be shown under html.theme-js"
+
+
+PREPAINT = re.compile(r"<script>try\{const t=localStorage\.getItem\('theme'\).*?</script>")
+
+
+def test_theme_prepaint():
+    """Every page applies a stored theme before the stylesheet, so there is no flash of the wrong theme, and gives the
+    browser's UI the stored theme's color (it runs after the theme-color metas, so they exist). Same script everywhere."""
+    home = PREPAINT.search((ROOT / "index.html").read_text(encoding="utf-8")).group(0)
+    for part in ("document.documentElement.dataset.theme=t", 'meta[name="theme-color"]', "classList.add('theme-js')"):
+        assert part in home, f"pre-paint script must contain {part}"
+    for p in theme_pages():
+        text = p.read_text(encoding="utf-8")
+        head = text.split("</head>")[0]
+        m = PREPAINT.search(head)
+        assert m, f"{p.relative_to(ROOT)}: no theme pre-paint script in <head>"
+        assert m.group(0) == home, f"{p.relative_to(ROOT)}: pre-paint script differs from index.html's"
+        assert m.start() < head.index('<link rel="stylesheet"'), f"{p.relative_to(ROOT)}: pre-paint script must come before the stylesheet"
+        assert m.start() > head.rindex('<meta name="theme-color"'), f"{p.relative_to(ROOT)}: pre-paint script must come after the theme-color metas"
+        tag = re.search(r'<script src="/assets/js/theme.js"[^>]*>', head)
+        assert tag and "defer" in tag.group(0) and "classList.remove('theme-js')" in tag.group(0), \
+            f"{p.relative_to(ROOT)}: theme.js tag needs defer and an onerror that hides the toggle"
+
+
+def test_theme_color_meta():
+    """The browser's UI color follows the theme: one theme-color per scheme, each equal to that theme's --bg."""
+    want = {"(prefers-color-scheme: dark)": dark_tokens()["--bg"], "(prefers-color-scheme: light)": light_tokens()["--bg"]}
+    for p in theme_pages():
+        got = {a.get("media"): a.get("content") for t, a in page(p).tags if t == "meta" and a.get("name") == "theme-color"}
+        assert got == want, f"{p.relative_to(ROOT)}: theme-color metas {got}, want {want}"
 
 
 # ---------------- privacy ----------------

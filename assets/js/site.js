@@ -30,8 +30,12 @@
     root.classList.remove('js');
   }
 
+  // Typing has a budget: at its nominal speed a label takes at most this long (about 1.4x with the jitter). Long text,
+  // like a visited 404 path, types faster instead of for many seconds. Every prompt on the site fits it at its own speed.
+  const TYPE_BUDGET = 1600;
+
   async function type(el) {
-    const speed = Number(el.dataset.speed) || 40;
+    const speed = Math.min(Number(el.dataset.speed) || 40, TYPE_BUDGET / el.dataset.text.length);
     for (const ch of el.dataset.text) {
       if (done) return;
       el.textContent += ch;
@@ -73,19 +77,34 @@
       el.textContent = '';
       el.classList.add('on');
     }
-    if (location.hash || scrollY > 80) return finish();
+    // A background tab throttles timers, so typing would sit half-done until the visitor switches to it.
+    if (location.hash || scrollY > 80 || document.hidden) return finish();
+    const hidden = () => { if (document.hidden) finish(); };
+    const away = () => { if (scrollY > 80) finish(); };
     addEventListener('hashchange', finish);
-    addEventListener('scroll', function away() {
-      if (scrollY > 80) { removeEventListener('scroll', away); finish(); }
-    }, { passive: true });
+    document.addEventListener('visibilitychange', hidden);
+    addEventListener('scroll', away, { passive: true });
+    // Typing and the card stagger run side by side, so the cards are in within about a second of load.
+    await Promise.all([typeAll(), stagger()]);
+    // Done: stop listening, so leaving the tab or scrolling later can't call finish(), which would cancel the halo's
+    // breathing and drop html.js. finish() itself is a no-op from here on.
+    removeEventListener('hashchange', finish);
+    document.removeEventListener('visibilitychange', hidden);
+    removeEventListener('scroll', away);
+    done = true;
+  }
+
+  async function typeAll() {
     for (const [i, el] of typed.entries()) {
       if (i) await wait(500);
       if (done) return;
       await type(el);
     }
+  }
+
+  async function stagger() {
     const grid = document.querySelector('.grid[data-stagger]');
-    if (!grid || done) return;
-    await wait(250);
+    if (!grid) return;
     for (const card of grid.querySelectorAll('.card')) {
       if (done) return;
       card.classList.add('in');
