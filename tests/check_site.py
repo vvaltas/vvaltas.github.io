@@ -307,6 +307,12 @@ HIDING_ALLOWED = {
     # The cursor's blink keyframe: decoration, and reduced motion turns the animation off.
     ("@keyframes blink", ""): "cursor blink",
     # On the smallest phones the home link shortens to "~/"; its aria-label still names it (test_home_link_named).
+    # Once the 3D model has taken over, the SVG it replaces fades out; without catalyst.js the class is never added.
+    (".catalyst.live svg.mol", ""): "replaced by the canvas",
+    # The browser's own disclosure triangle; a "+" replaces it.
+    (".rows summary::-webkit-details-marker", ""): "replaced marker",
+    # On phones the aria-hidden prompt drops "vasili@valtas:" so it fits on one line.
+    (".prompt .who", "@media(max-width:48rem)"): "shorter decorative prompt",
     ("nav.site .home span", "@media(max-width:23rem)"): "short home link on small phones",
 }
 
@@ -352,7 +358,7 @@ def js():
 
 
 def test_js_syntax():
-    for name in ("site.js", "theme.js"):
+    for name in ("site.js", "theme.js", "catalyst.js"):
         path = ROOT / "assets/js" / name
         assert path.read_text(encoding="utf-8").strip(), f"{name} is empty"
         node = shutil.which("node")
@@ -533,7 +539,9 @@ def test_meta():
 def test_404():
     text = (ROOT / "404.html").read_text(encoding="utf-8")
     assert "no such file or directory" in text, "404 page lacks the error line"
-    assert 'href="/"' in text, "404 page has no link home"
+    links = {a.get("href") for t, a in Page(text).tags if t == "a"}
+    for url in PAGES:
+        assert urlparse(url).path in links, f"404 page should list {url}"
 
 
 def test_og_png():
@@ -546,7 +554,7 @@ def test_og_png():
 
 def test_template_exists():
     text = (ROOT / "tools/_template/index.html").read_text(encoding="utf-8")
-    assert re.search(r'vasili@valtas:~\$</span>\s*<span class="cmd"[^>]*>\./', text), "template prompt ./<tool> missing"
+    assert re.search(r'vasili@valtas:</span>~\$</span>\s*<span class="cmd"[^>]*>\./', text), "template prompt ./<tool> missing"
     assert "<!-- TOOL:" in text, "template has no <!-- TOOL: --> edit markers"
 
 
@@ -628,21 +636,18 @@ VOID = {"meta", "link", "input", "br", "img", "hr", "source", "area", "base", "c
 
 
 class A11y(HTMLParser):
-    """Tracks, for every element, whether it sits inside aria-hidden="true", and collects .sr-only text per heading."""
+    """Tracks, for every element, whether it sits inside aria-hidden="true"."""
 
     def __init__(self, text):
         super().__init__()
         self.stack = []          # (tag, attrs, hidden)
         self.elements = []       # (tag, attrs, hidden)
-        self.headings = []       # dicts: tag, attrs, sr_text
         self.feed(text)
 
     def handle_starttag(self, tag, attrs):
         a = {k: (v or "") for k, v in attrs}
         hidden = (self.stack[-1][2] if self.stack else False) or a.get("aria-hidden") == "true"
         self.elements.append((tag, a, hidden))
-        if tag in ("h1", "h2") and "prompt" in a.get("class", "").split():
-            self.headings.append({"tag": tag, "attrs": a, "sr_text": ""})
         if tag not in VOID:
             self.stack.append((tag, a, hidden))
 
@@ -655,12 +660,6 @@ class A11y(HTMLParser):
         while self.stack:
             if self.stack.pop()[0] == tag:
                 break
-
-    def handle_data(self, data):
-        in_heading = any(t in ("h1", "h2") and "prompt" in at.get("class", "").split() for t, at, _ in self.stack)
-        in_sr = any("sr-only" in at.get("class", "").split() for _, at, _ in self.stack)
-        if in_heading and in_sr and self.headings:
-            self.headings[-1]["sr_text"] += data
 
 
 def a11y_pages():
@@ -684,11 +683,12 @@ def test_terminal_text_hidden_from_screen_readers():
 
 
 def test_prompt_headings_have_names():
+    """Nobody should have to decode a shell command: every prompt is decoration above a plain, visible heading."""
     for p in a11y_pages():
-        heads = A11y(p.read_text(encoding="utf-8")).headings
-        assert heads, f"{p.relative_to(ROOT)}: no prompt heading"
-        for h in heads:
-            assert h["sr_text"].strip(), f"{p.relative_to(ROOT)}: a prompt heading has no .sr-only name"
+        text = p.read_text(encoding="utf-8")
+        prompts = len(re.findall(r'class="prompt[ "]', text))
+        named = re.findall(r'<p class="prompt[^"]*" aria-hidden="true">(?:(?!</p>).)*</p>\s*<h[12] class="title">([^<]+)</h[12]>', text)
+        assert prompts and len(named) == prompts, f"{p.relative_to(ROOT)}: {prompts} prompts but {len(named)} visible headings"
 
 
 def test_sr_only_defined():
@@ -775,6 +775,45 @@ def test_nav_same_everywhere():
     home = nav_links(ROOT / "index.html")
     for rel in ("404.html", "tools/_template/index.html", "cv/index.html", "results/support-not-curvature/index.html"):
         assert nav_links(ROOT / rel) == home, f"{rel} nav {nav_links(ROOT / rel)} differs from home {home}"
+
+
+# ---------------- 3D catalyst ----------------
+
+def test_catalyst():
+    """The slider shows exactly the results page's published energies, and the generated structures are chemically sane."""
+    import json
+    if not shutil.which("node"):
+        print("  note: node not found, test_catalyst skipped")
+        return
+    code = """
+const c = require(process.argv[1]), m = c.molecule(), s = c.sheet();
+const len = (P, B) => B.map(([i, j]) => Math.hypot(P[i].x - P[j].x, P[i].y - P[j].y, (P[i].z || 0) - (P[j].z || 0)));
+const tube = s.atoms.map(p => c.roll(p, 1 / c.radius(6))), els = {}, degree = s.atoms.map(() => 0);
+for (const a of m.atoms) els[a.el] = (els[a.el] || 0) + 1;
+for (const b of s.bonds) for (const i of b) degree[i]++;
+console.log(JSON.stringify({ stops: c.STOPS, els, bonds: m.bonds.length, coord: len(m.atoms, m.coord), mol: len(m.atoms, m.bonds),
+  flat: len(s.atoms, s.bonds), seam: len(tube, s.seam), dangling: degree.filter(d => d === 1).length }));"""
+    r = subprocess.run(["node", "-e", code, str(ROOT / "assets/js/catalyst.js")], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr.strip()
+    got = json.loads(r.stdout)
+    text = (ROOT / "results/support-not-curvature/index.html").read_text(encoding="utf-8")
+    table = [float(v) for v in re.findall(r"<td>\+([\d.]+)</td>", text)]
+    assert [s["dg"] for s in got["stops"]] == table, f"slider energies differ from the results table {table}"
+    assert re.findall(r'data-stop="(\d)"', text) == list("01234"), "each chart row needs its slider stop"
+    assert got["els"] == {"Co": 1, "N": 8, "C": 32} and got["bonds"] == 48, f"not cobalt phthalocyanine: {got['els']}"
+    assert all(1.85 < d < 2.0 for d in got["coord"]) and all(1.3 < d < 1.5 for d in got["mol"]), "molecule bond lengths off"
+    assert all(abs(d - 1.42) < .001 for d in got["flat"]), "graphene bonds should be 1.42 Å"
+    assert all(abs(d - 1.42) < .02 for d in got["seam"]), "the sheet should close exactly into the (6,6) tube"
+    assert got["dangling"] == 0, "carbon atoms left hanging by one bond"
+
+
+def test_catalyst_pages():
+    """Only the pages with a [data-catalyst] element load catalyst.js, and a failed load is flagged so no space is held."""
+    for p in published("*.html"):
+        text = p.read_text(encoding="utf-8")
+        tag = re.search(r'<script src="/assets/js/catalyst.js"[^>]*>', text)
+        assert bool(tag) == ("data-catalyst" in text), f"{p.relative_to(ROOT)}: catalyst.js and [data-catalyst] go together"
+        assert not tag or ("defer" in tag.group() and "no-catalyst" in tag.group()), f"{p.relative_to(ROOT)}: needs defer and onerror"
 
 
 # ---------------- light and dark themes ----------------

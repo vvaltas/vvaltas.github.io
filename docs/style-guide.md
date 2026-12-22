@@ -6,10 +6,10 @@ The approved reference is [`design/home-mockup.html`](design/home-mockup.html). 
 
 ## Personality
 
-- **Terminal as decoration, not as interface.** Shell prompts (`vasili@valtas:~$ ls projects/`) label sections. They are headings in disguise. Nobody types anything.
+- **Terminal as decoration, not as interface.** Shell prompts (`vasili@valtas:~$ ls projects/`) label sections. They are decoration above a plain, visible heading, so nobody has to read shell to find their way, and nobody types anything. Everything reachable is a visible link.
 - **Two voices.** Monospace for the "machine" layer: navigation, prompts, tags, metadata. The sans-serif is for anything a person reads as sentences.
 - **One accent.** Mint is the only color (a darker teal in light mode). It marks what is alive: links, tags, the cursor, the molecule. If everything is mint, nothing is.
-- **Calm by default.** Motion happens once, when the page loads. After that only the cursor blinks and the molecule's glow breathes.
+- **Calm by default.** Motion happens once, when the page loads. After that only the cursor blinks. The 3D model moves when someone moves it.
 
 ## Color
 
@@ -58,7 +58,9 @@ The light accent keeps mint's hue (about 165°) but is dark enough to read on wh
 | Body | Schibsted Grotesk | 1.0625rem (17px), 400, line-height 1.6, `--soft` |
 | Card description | Schibsted Grotesk | 0.95rem, line-height 1.5, `--soft` |
 | Nav | Mono | 0.875rem (0.8rem on phones), `--mute`; the home link is `--mint`, 600 |
-| Prompt (section heading) | Mono | 1rem, 400; user part `--mint`, command `--mute` |
+| Page title (`h1.title`) | Schibsted Grotesk | `clamp(2.25rem, 5vw, 3.25rem)`, 700, letter-spacing −0.03em, `--ink` |
+| Section title (`h2.title`) | Schibsted Grotesk | 1.75rem (1.5rem on phones), 700, `--ink` |
+| Prompt (above a title) | Mono | 0.875rem, 400; user part `--mint`, command `--mute` |
 | Eyebrow (`// computational chemistry`) | Mono | 0.875rem, `--mint` |
 | Tag (`RESEARCH`) | Mono | 0.75rem, 500, uppercase, letter-spacing 0.06em, `--mint` |
 | Metadata (`honors thesis · Panetier group`) | Mono | 0.8rem, `--mute`, items separated by ` · ` |
@@ -75,24 +77,25 @@ Write in sentence case. Prompts and nav are lowercase, like real shell commands.
 - Content column: `max-width: 68rem`, centered, side padding `2rem` (1.25rem on phones).
 - Background: a 28px graph-paper grid of 1px `--grid` lines, fixed to the viewport, so it doesn't scroll with the page.
 - Sections are separated by a 1px `--line` top border and 3rem of vertical padding.
-- Home hero: two columns, text 1.2fr and molecule 1fr, with a 3rem gap. Padding is 5rem top and 4.5rem bottom.
+- Home hero: two columns, text and 3D catalyst, equal width, with a 3rem gap and 3.5rem of vertical padding.
 - Card grid: 2 columns, 1rem gap.
 - **Breakpoints:**
-  - `48rem`: one column everywhere. The molecule sits under the text, max 17rem wide.
+  - `48rem`: one column everywhere. The catalyst sits under the text, and prompts shorten to `~$`.
   - `23rem` (368px): the home link shortens to `~/` so the nav fits on one line.
 
 ## Components
 
 ### Nav
-`~/valtas.dev` on the left goes to the home page; it carries `aria-label="valtas.dev home"` because it shortens to `~/` on small phones. Links on the right: `projects`, `cv`, `contact`. `cv` goes to `/cv/`. On the home page `projects` and `contact` are `#projects` and `#contact`; on every other page they are `/#projects` and `/#contact`. On hover a link turns `--ink`, and a mint `./` fades in before it. There's a 1px `--line` rule under the nav. The same nav appears on every page; on tool pages the home link still reads `~/valtas.dev`.
+`~/valtas.dev` on the left goes to the home page; it carries `aria-label="valtas.dev home"` because it shortens to `~/` on small phones. Links on the right: `projects`, `cv`, `contact`. `cv` goes to `/cv/`. On the home page `projects` and `contact` are `#projects` and `#contact`; on every other page they are `/#projects` and `/#contact`. On hover a link turns `--ink`, and a mint `./` fades in before it. There's a 1px `--line` rule under the nav. The current page's link carries `aria-current="page"`: `--ink` with a mint underline. The same nav appears on every page; on tool pages the home link still reads `~/valtas.dev`.
 
 ### Prompt heading
 ```html
-<h2 class="prompt"><span class="sr-only">Projects</span><span aria-hidden="true"><span class="ps">vasili@valtas:~$</span> <span class="cmd">ls projects/</span><span class="cursor"></span></span></h2>
+<p class="prompt" aria-hidden="true"><span class="ps"><span class="who">vasili@valtas:</span>~$</span> <span class="cmd">ls projects/</span><span class="cursor"></span></p>
+<h2 class="title">Projects</h2>
 ```
-- **Screen readers hear the plain name, not the terminal.** The `.sr-only` span holds a normal heading ("Projects"). Everything terminal-looking (the prompt, the command, the cursor) sits inside `aria-hidden="true"`. This keeps headings readable and stable while text types. The same rule applies to the eyebrow, the footer's `$ mail`, and any typed text: decoration is hidden, and a plain `.sr-only` equivalent is provided.
-- It is a real `h2` (or `h1` on a page whose only heading it is), so screen readers and search engines see a section heading.
-- `.ps` is mint and the command is `--mute`.
+- **The plain name is the heading.** The prompt above it is decoration: `aria-hidden`, so screen readers hear only "Projects". The same rule applies to the eyebrow and the footer's `$ mail`: terminal text is hidden from screen readers.
+- A page has one `h1` (`h1.title`, or the name on the home page); sections use `h2.title`.
+- `.ps` is mint and the command is `--mute`. Below 48rem `.who` is hidden, leaving `~$`.
 - The command is `inline-block`, so a short command moves to its own line as a whole instead of splitting at a hyphen. A command that may be longer than a phone line (the 404 page's path) adds `.wraps`: it wraps like text and the cursor stays right after its last character.
 - The `.cursor` block is 0.6em × 1.15em, mint, and blinks on a 1.05s `step-end` loop.
 - **Only one cursor per page.** It sits on the most important prompt: `ls projects/` on the home page, and the tool's own prompt on a tool page.
@@ -108,7 +111,21 @@ Write in sentence case. Prompts and nav are lowercase, like real shell commands.
 - **Empty-state card** (`.card.empty`): a dashed border, a transparent background, and no hover effect. The styles exist, but the home page doesn't use one: there is no `tools/` placeholder.
 - **Static card (`.card.static`):** a card that holds a form or a result rather than pointing somewhere, such as a tool's input card. It looks like a card at rest but has no hover effect: no lift, no glow, no mint border.
 
+### Project rows (`.rows`)
+The projects below the two featured cards, set like an `ls -l` listing. Each is a native `<details>`: the `summary` holds a mono file name (`aria-hidden`), an `h3`, a `.when` date and a mint `+` that becomes `−` when open. The body (`.more`) carries the full text and metadata. It works without JavaScript. On phones the file name sits above the title.
+
+### 3D catalyst (`[data-catalyst]`, home and results pages)
+`assets/js/catalyst.js` fills the element with a canvas, a slider, view buttons and a readout. A page that uses it loads the script with `defer` and an `onerror` that adds `html.no-catalyst`. `data-more` adds a link to the write-up; `.wide` puts the controls beside the picture.
+- **What it shows:** cobalt phthalocyanine 3.35 Å above a carbon sheet 25.56 Å wide, which closes exactly at (6,6). Geometry is generated, idealized and labeled so. Bonds are plain sticks and hydrogens are left out. Nitrate is never drawn.
+- **Five stops only,** one per computed support, with the energies in the results page's table (`test_catalyst` compares them). Never show an in-between energy.
+- **Drawing:** Canvas 2D, sorted by depth. The molecule is `--mint`, carbon is `--mute` and fades with distance, and each line has a `--bg` edge so nearer bonds pass in front. Colors come from the tokens and follow the theme.
+- **Controls:** drag to turn (vertical swipes still scroll on touch), `top`, `side` and `angled` buttons for people who can't drag, and a native range input with an `aria-valuetext`. On the results page the matching bar's label turns mint.
+- **Motion:** changes take 550ms, or none with reduced motion. It never spins by itself and draws only when something changes.
+- **Space:** the CSS holds the controls' height before the script runs (`catalyst-no-jump` probes). If you change the panel's text, run them.
+- Without the script, home shows the SVG molecule below and the results page shows its chart. Print does the same.
+
 ### Molecule (home page only)
+- The 3D catalyst's starting picture: it draws itself, then hands over to the canvas from the same viewpoint.
 - The cobalt phthalocyanine skeleton in mint: 3.5px round-capped bonds, dashed 2px Co–N bonds, and N labels on `--bg` circles. Co is a solid mint circle with `--bg` text.
 - It's inline SVG with `role="img"` and an `aria-label`.
 - A blurred `--halo` (r 60, blur 18px) sits behind the Co. It stays bright mint in light mode, where it reads as a soft glow; the bonds and Co follow `--mint`, so they turn teal.
@@ -172,7 +189,8 @@ Everything uses the easing `cubic-bezier(.2,.7,.2,1)` unless noted.
 | 0 | `// computational chemistry` types out, about 38ms per character with a small random jitter. |
 | 0 | At the same time, project cards appear one at a time, 110ms apart, each fading up 10px over 450ms. The last card is in by about 1.1s, so a reader who scrolls straight down never meets an empty grid. |
 | 500+ | The N atoms pop in one at a time, 60ms apart (350ms each, overshoot easing). |
-| ~1600 | The dashed Co–N bonds fade in (500ms). After that the halo breathes between 12% and 35% opacity on a 6s loop, indefinitely. |
+| ~1600 | The dashed Co–N bonds fade in (500ms). The halo breathes between 12% and 35% opacity on a 6s loop until the 3D model takes over. |
+| ~2100 | The 3D canvas replaces the drawing and tilts over 1.4s while the carbon sheet fades in. Using a control earlier hands over at once. |
 | eyebrow done + 500 | `ls projects/` types out, about 85ms per character. |
 
 **Always on:**
@@ -196,6 +214,7 @@ cv/index.html            CV: education, experience, selected projects, skills, h
 results/<name>/index.html  one page per results write-up (e.g. support-not-curvature)
 assets/css/site.css      every token and component in this guide
 assets/js/site.js        typing, cursor, card stagger, mouse glow, molecule animation
+assets/js/catalyst.js    the 3D catalyst (home and results pages)
 assets/js/theme.js       the light/dark toggle (the OS default needs no JS)
 assets/fonts/            schibsted-grotesk.woff2, jetbrains-mono-*.woff2 (+ OFL license files)
 assets/og.png            1200×630 share preview image
@@ -208,16 +227,16 @@ Every page links `site.css`, `site.js` and `theme.js`, and carries the theme pre
 ## Secondary pages (CV, results)
 
 They copy the home page's `<head>`: their own title (`<Name> · Vasili Valtas`), description, canonical URL and og tags; the shared `og.png`; the theme script and metas. They have the same nav (theme toggle included) and the same `$ mail` footer.
-- They open with a `section.page-head` holding an `h1` prompt. It types out and carries the page's one cursor.
+- They open with a `section.page-head` holding a prompt and an `h1.title`. The prompt types out and carries the page's one cursor.
 - A short lede follows.
-- On a results page the lede is the write-up's visible title, with the short title in `<strong>`. Prose cites papers with a `https://doi.org/...` link (the only off-site URL the checks allow, and only as an `<a href>`). Before the methods line comes a `.prose.limits` paragraph that opens with **Limitations.**
-- A results page ends with a `cd ~/projects` link back to the home page's projects.
-- Add every new page to `sitemap.xml` and to `PAGES` in `tests/check_site.py`.
+- On a results page the `h1` is the short title and the lede says what the study asks. Prose cites papers with a `https://doi.org/...` link (the only off-site URL the checks allow, and only as an `<a href>`). Before the methods line comes a `.prose.limits` paragraph that opens with **Limitations.**
+- A results page ends with an "All projects" link back to the home page's projects.
+- Add every new page to `sitemap.xml`, the 404 page's list and to `PAGES` in `tests/check_site.py`.
 
 ## Adding a tool
 
 1. Copy `tools/_template/index.html` to `tools/<name>/index.html`. Use a lowercase, hyphenated name; it becomes the URL `valtas.dev/tools/<name>`.
 2. Set the `<title>`, the description, and the prompt (`vasili@valtas:~$ ./<name>`).
 3. Build the tool from the form and card components above.
-4. On the home page, add a card to the `ls projects/` grid with the tag `tool` and a link to the tool. When the first tool exists, add its card; there is no placeholder card to remove.
+4. On the home page, add a card to the projects grid with the tag `tool` and a link to the tool, and list it on the 404 page. When the first tool exists, add its card; there is no placeholder card to remove.
 5. Add the tool's URL to `sitemap.xml` (with today's date as `lastmod`), and update the home page's `lastmod` too.

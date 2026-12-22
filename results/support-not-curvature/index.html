@@ -23,6 +23,7 @@
 <script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const r=document.documentElement;r.classList.add('js');setTimeout(()=>{if(!r.dataset.motion)r.classList.remove('js')},4000)}</script>
 <script src="/assets/js/site.js" defer onerror="document.documentElement.classList.remove('js')"></script>
 <script src="/assets/js/theme.js" defer onerror="document.documentElement.classList.remove('theme-js')"></script>
+<script src="/assets/js/catalyst.js" defer onerror="document.documentElement.classList.add('no-catalyst')"></script>
 </head>
 <body>
 <div class="wrap">
@@ -31,8 +32,10 @@
 
 <main>
 <section id="results" class="results page-head">
-  <h1 class="prompt"><span class="sr-only">Support, not curvature: nitrate binding on cobalt phthalocyanine on graphene and carbon nanotubes</span><span aria-hidden="true"><span class="ps">vasili@valtas:~$</span> <span class="cmd" data-type data-speed="55">cat support-not-curvature.md</span><span class="cursor"></span></span></h1>
-  <p class="lede"><strong>Support, not curvature:</strong> how carbon supports change nitrate binding on cobalt phthalocyanine</p>
+  <p class="prompt" aria-hidden="true"><span class="ps"><span class="who">vasili@valtas:</span>~$</span> <span class="cmd" data-type data-speed="55">cat support-not-curvature.md</span><span class="cursor"></span></p>
+  <h1 class="title">Support, not curvature</h1>
+  <p class="lede">How carbon supports change nitrate binding on cobalt phthalocyanine</p>
+  <div class="catalyst wide" data-catalyst></div>
   <p class="prose">Cobalt phthalocyanine (CoPc) on carbon nanotubes reduces nitrate to ammonia (<a href="https://doi.org/10.1021/acscatal.3c05540">Harmon et al., <cite>ACS Catal.</cite> 2024</a>), and nanotube curvature is known to strain CoPc and change its CO₂-reduction chemistry (<a href="https://doi.org/10.1038/s41929-023-01005-3">Su et al., <cite>Nat. Catal.</cite> 2023</a>). For my Computational Materials Physics course project I asked whether curving the support also changes how strongly reduced CoPc binds nitrate, the first step of the reaction, and whether any change comes from the molecule’s shape or from its electrons. I compared flat graphene with armchair (metallic) nanotubes of decreasing diameter: (12,12), 1.63 nm; (8,8), 1.09 nm; and (6,6), 0.81 nm.</p>
   <ul class="findings">
     <li><strong>Any carbon support helps.</strong> At the TPSSh level, nitrate binding is about 0.2 eV less uphill on graphene or a nanotube than on bare CoPc.</li>
@@ -42,11 +45,11 @@
   </ul>
   <figure class="chart">
     <div class="bars" aria-hidden="true">
-      <div class="row" title="bare CoPc: ΔG = +0.29 eV"><span class="lab">bare CoPc</span><span class="track"><span class="bar ref" style="--v:.29"></span></span><span class="val">+0.29</span></div>
-      <div class="row" title="graphene: ΔG = +0.12 eV"><span class="lab">graphene</span><span class="track"><span class="bar" style="--v:.12"></span></span><span class="val">+0.12</span></div>
-      <div class="row" title="(12,12) CNT: ΔG = +0.12 eV"><span class="lab">(12,12) CNT</span><span class="track"><span class="bar" style="--v:.12"></span></span><span class="val">+0.12</span></div>
-      <div class="row" title="(8,8) CNT: ΔG = +0.12 eV"><span class="lab">(8,8) CNT</span><span class="track"><span class="bar" style="--v:.12"></span></span><span class="val">+0.12</span></div>
-      <div class="row" title="(6,6) CNT, the narrowest tube: ΔG = +0.08 eV"><span class="lab">(6,6) CNT</span><span class="track"><span class="bar" style="--v:.08"></span></span><span class="val">+0.08</span></div>
+      <div class="row" data-stop="0" title="bare CoPc: ΔG = +0.29 eV"><span class="lab">bare CoPc</span><span class="track"><span class="bar ref" style="--v:.29"></span></span><span class="val">+0.29</span></div>
+      <div class="row" data-stop="1" title="graphene: ΔG = +0.12 eV"><span class="lab">graphene</span><span class="track"><span class="bar" style="--v:.12"></span></span><span class="val">+0.12</span></div>
+      <div class="row" data-stop="2" title="(12,12) CNT: ΔG = +0.12 eV"><span class="lab">(12,12) CNT</span><span class="track"><span class="bar" style="--v:.12"></span></span><span class="val">+0.12</span></div>
+      <div class="row" data-stop="3" title="(8,8) CNT: ΔG = +0.12 eV"><span class="lab">(8,8) CNT</span><span class="track"><span class="bar" style="--v:.12"></span></span><span class="val">+0.12</span></div>
+      <div class="row" data-stop="4" title="(6,6) CNT, the narrowest tube: ΔG = +0.08 eV"><span class="lab">(6,6) CNT</span><span class="track"><span class="bar" style="--v:.08"></span></span><span class="val">+0.08</span></div>
       <div class="row axis"><span></span><span class="ticks"><span style="--t:0">0</span><span style="--t:.1">0.1</span><span style="--t:.2">0.2</span><span style="--t:.3">0.3 eV</span></span><span></span></div>
     </div>
     <table class="sr-only">
@@ -62,11 +65,11 @@
   </figure>
   <p class="prose limits"><strong>Limitations.</strong> The supports are finite (~2 nm), frozen, hydrogen-capped patches, and binding to them isn’t converged with patch size. Solvent is implicit (SMD), there is no applied potential, the free-energy correction comes from bare CoPc, and each system has a single 5 ps trajectory. Differences of 0.03–0.04 eV (about 1 kcal/mol) are at or below what this model can reliably resolve, so I read curvature’s effect as “small”, not as a ranking.</p>
   <p class="meta-line">ORCA 5 · Quantum ESPRESSO 7 · r²SCAN-3c → TPSSh · QM/MM · QM/MM MD</p>
-  <p class="term-out back"><a href="/#projects" aria-label="Back to all projects">cd ~/projects</a><span aria-hidden="true"> ← all projects</span></p>
+  <p class="term-out back"><span aria-hidden="true">← </span><a href="/#projects">All projects</a></p>
 </section>
 </main>
 
-<footer class="site" id="contact"><span aria-hidden="true"><span class="ps">$</span> mail </span><span class="sr-only">Email: </span><a href="mailto:vasili@valtas.dev">vasili@valtas.dev</a></footer>
+<footer class="site" id="contact"><h2 class="title">Contact</h2><p><span aria-hidden="true"><span class="ps">$</span> mail </span><a href="mailto:vasili@valtas.dev">vasili@valtas.dev</a></p></footer>
 
 </div>
 </body>

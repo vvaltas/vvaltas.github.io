@@ -3,6 +3,7 @@
 Each probe loads a page in headless Firefox with a small script injected at the top of <head>.
 The script checks the page when it finishes loading and reports pass/fail to this server.
 Run: python3 -I tests/probes.py            (prints PASS/FAIL per probe; exit 1 on any failure)
+     python3 -I tests/probes.py nav-fit    (only probes whose name contains one of the arguments)
 """
 import http.server
 import os
@@ -47,6 +48,7 @@ const visible=el=>{const cs=getComputedStyle(el);return cs.opacity!=='0'&&cs.vis
 # name: (page path, url suffix, width, timer mode, page tweak, check expression returning '' on pass or a reason)
 # Page tweaks (join several with "+"): "block-js" makes site.js fail to load; "stall-js" drops it, so the page stays as it
 # is before site.js runs; "stall-theme-js" drops theme.js, leaving only the head's pre-paint script; "os-light" (OS_THEME);
+# "block-catalyst" makes catalyst.js fail to load; "calm" turns on reduced motion;
 # "slow-load" holds back a tiny image for SLOW_MS, so the load event (and the check) comes that long after the page parses
 # while timers run for real. It records window._dcl, the DOMContentLoaded time.
 PROBES = {
@@ -58,9 +60,9 @@ PROBES = {
         "!document.documentElement.classList.contains('js') && $$('.grid .card').every(visible) && visible($('.eyebrow')) ? '' : 'content left hidden when site.js fails'"),
     # Regression: finished animation shows everything.
     "motion-done-390": ("/", "", 390, FAST, None,
-        "document.documentElement.classList.contains('js') && $$('.card.in').length===6 && $$('.mol .bond').length===$('.mol .bonds').getAttribute('d').match(/M/g).length && $('.cmd').textContent==='ls projects/' ? '' : 'animation did not finish cleanly'"),
+        "document.documentElement.classList.contains('js') && $$('.card.in').length===2 && $$('.mol .bond').length===$('.mol .bonds').getAttribute('d').match(/M/g).length && $('.cmd').textContent==='ls projects/' ? '' : 'animation did not finish cleanly'"),
     "motion-done-1280": ("/", "", 1280, FAST, None,
-        "$$('.card.in').length===6 && $$('.mol .bond').length===$('.mol .bonds').getAttribute('d').match(/M/g).length ? '' : 'animation did not finish cleanly'"),
+        "$$('.card.in').length===2 && $$('.mol .bond').length===$('.mol .bonds').getAttribute('d').match(/M/g).length ? '' : 'animation did not finish cleanly'"),
     # Regression: before typing, the cursor sits right after the prompt, not after a blank gap.
     "cursor-start": ("/", "", 1280, FROZEN, None,
         "($('#projects .cursor').getBoundingClientRect().left - $('#projects .ps').getBoundingClientRect().right) < 20 ? '' : 'gap between prompt and cursor'"),
@@ -155,6 +157,53 @@ PROBES.update({
         " ? '' : `data-theme=${r.dataset.theme}, bg ${cs.backgroundColor}`})()"),
 })
 
+# 3D catalyst. CALM_RAF runs animation frames at once, so (with the "calm" tweak) every change is drawn synchronously.
+CALM_RAF = "window.requestAnimationFrame=f=>{f(performance.now());return 0};"
+PIC = "const pic=()=>$('.stage canvas').toDataURL(),set=i=>{const r=$('.panel input');r.value=i;r.dispatchEvent(new Event('input'))};"
+RESULTS = "/results/support-not-curvature/"
+PROBES.update({
+    # Every stop draws a different picture, shows its own energy and lights its own bar.
+    "catalyst-stops": (RESULTS, "", 1280, CALM_RAF, "calm",
+        "(()=>{" + PIC + "const seen=new Set(),want=['+0.29 eV','+0.12 eV','+0.12 eV','+0.12 eV','+0.08 eV'];"
+        "for(let i=0;i<5;i++){set(i);seen.add(pic());const v=$('.readout strong').textContent,on=$$('.chart .row.on').map(r=>r.dataset.stop).join();"
+        "if(v!==want[i]||on!==String(i)||!$('.panel input').getAttribute('aria-valuetext').includes(v))return `stop ${i}: ${v}, bars ${on}`}"
+        "return seen.size===5 ? '' : `only ${seen.size} different pictures`})()"),
+    "catalyst-views": ("/", "", 1280, CALM_RAF, "calm",
+        "(()=>{" + PIC + "set(1);const seen=new Set([pic()]);for(const b of $$('.views button').slice(0,2)){b.click();seen.add(pic())}"
+        "const n=seen.size;$$('.views button')[2].click();return n===3&&seen.has(pic()) ? '' : `${n} views, or angled did not return`})()"),
+    "catalyst-drag": ("/", "", 1280, CALM_RAF, "calm",
+        "(()=>{" + PIC + "const c=$('.stage canvas'),a=pic(),ev=(t,x)=>c.dispatchEvent(new PointerEvent(t,{clientX:x,clientY:300,button:0}));c.setPointerCapture=()=>{};"
+        "ev('pointermove',900);if(pic()!==a)return 'moved without a press';ev('pointerdown',900);ev('pointermove',960);const b=pic();ev('pointerup',960);ev('pointermove',800);"
+        "return b!==a&&pic()===b ? '' : 'drag did not turn the model, or kept turning after release'})()"),
+    "catalyst-calm": ("/", "", 1280, CALM_RAF, "calm",
+        "(()=>{const c=$('.stage canvas');return $('.catalyst').classList.contains('live')&&getComputedStyle($('svg.mol')).opacity==='0'&&c.width>0 ? '' : 'no finished 3D view with reduced motion'})()"),
+    # The SVG draws itself, then the canvas takes over.
+    "catalyst-handover": ("/", "", 1280, FAST, "slow-load",
+        "$('.catalyst').classList.contains('live')&&$('svg.mol').getAttribute('aria-hidden')==='true' ? '' : 'canvas never took over'"),
+    "catalyst-hash": ("/", "#projects", 1280, FROZEN, None,
+        "$('.catalyst').classList.contains('live') ? '' : 'no handover when the draw-in is skipped'"),
+    # Using the slider mid-draw hands over at once.
+    "catalyst-early": ("/", "", 1280, FROZEN, None,
+        "(()=>{" + PIC + "if($('.catalyst').classList.contains('live'))return 'handed over before the drawing finished';set(4);"
+        "return $('.catalyst').classList.contains('live') ? '' : 'slider did not hand over'})()"),
+    # If catalyst.js fails, the SVG stays, there are no controls and no space is held.
+    "catalyst-blocked": ("/", "", 1280, FAST, "block-catalyst",
+        "!$('.panel')&&visible($('svg.mol'))&&getComputedStyle($('.catalyst')).minHeight!=='592px' ? '' : 'broken without catalyst.js'"),
+    "catalyst-blocked-results": (RESULTS, "", 1280, FAST, "block-catalyst",
+        "$('.catalyst').getBoundingClientRect().height===0&&$$('.chart .row').every(visible) ? '' : 'empty space held without catalyst.js'"),
+    "rows-open": ("/", "", 390, FAST, None,
+        "(()=>{const ds=$$('.rows details');if(ds.length!==4||ds.some(d=>d.open))return 'rows missing or open';"
+        "for(const d of ds){const s=d.querySelector('summary');s.focus();if(document.activeElement!==s)return 'row not focusable';s.click();"
+        "if(!d.open||!d.querySelector('.more p').getBoundingClientRect().height)return 'row did not open'}"
+        "return document.documentElement.scrollWidth<=innerWidth ? '' : 'open rows widen the page'})()"),
+})
+# The space held before catalyst.js runs fits everything it adds, at every stop, so the page below never jumps.
+for page_, path_ in (("home", "/"), ("results", RESULTS)):
+    for w in (360, 390, 768, 1280):
+        PROBES[f"catalyst-no-jump-{page_}-{w}"] = (path_, "", w, CALM_RAF, "calm",
+            "(()=>{" + PIC + "const b=$('.catalyst'),m=parseFloat(getComputedStyle(b).minHeight),hs=[0,1,2,3,4].map(i=>{set(i);return b.getBoundingClientRect().height});"
+            "return m>0&&hs.every(h=>Math.abs(h-m)<1) ? '' : `held ${m}px, needs ${Math.max(...hs)}px`})()")
+
 # Important 4: nav must fit on one line inside the content column at common phone widths, theme toggle included.
 for w in (360, 375, 384, 390, 414, 768):
     PROBES[f"nav-fit-{w}"] = ("/", "", w, "", None,
@@ -187,6 +236,8 @@ def probe_page(name):
     html = html.replace("<head>", "<head>\n" + script, 1)
     if "block-js" in tweaks:
         html = html.replace('src="/assets/js/site.js"', 'src="/__blocked/site.js"')
+    if "block-catalyst" in tweaks:
+        html = html.replace('src="/assets/js/catalyst.js"', 'src="/__blocked/catalyst.js"')
     if "slow-load" in tweaks:
         html = html.replace("<head>", "<head>\n<script>addEventListener('DOMContentLoaded',()=>{window._dcl=performance.now()})</script>", 1)
         html = html.replace("<body>", '<body>\n<img src="/__slow" alt="" style="position:absolute;width:1px;height:1px;opacity:0">', 1)
@@ -245,7 +296,8 @@ def main(only=None):
             prof = Path(tmp) / name
             prof.mkdir()
             dark = min([OS_THEME.get(t, 1) for t in (PROBES[name][4] or "").split("+")])
-            (prof / "user.js").write_text(f'user_pref("ui.systemUsesDarkTheme", {dark});\n')
+            (prof / "user.js").write_text(f'user_pref("ui.systemUsesDarkTheme", {dark});\n'
+                                          + ('user_pref("ui.prefersReducedMotion", 1);\n' if "calm" in (PROBES[name][4] or "") else ""))
             url = f"http://127.0.0.1:{port}/__probe/{name}{suffix}"
             subprocess.run(["firefox", "--headless", "--profile", str(prof), f"--window-size={width},900",
                             "--screenshot", str(Path(tmp) / f"{name}.png"), url],

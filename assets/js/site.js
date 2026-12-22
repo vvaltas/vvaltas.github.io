@@ -17,6 +17,13 @@
     document.body.style.setProperty('--my', e.clientY + 'px');
   }, { passive: true });
 
+  // Tell catalyst.js that the molecule has drawn itself, so the 3D model can take over.
+  function drawn() {
+    if (root.dataset.drawn !== undefined) return;
+    root.dataset.drawn = '';
+    document.dispatchEvent(new Event('mol-drawn'));
+  }
+
   let done = false;
   let typed = [];
 
@@ -28,6 +35,7 @@
     for (const el of typed) if (el.dataset.text !== undefined) el.textContent = el.dataset.text;
     for (const a of document.getAnimations()) if (!(a instanceof CSSAnimation)) a.cancel();
     root.classList.remove('js');
+    drawn();
   }
 
   // Typing has a budget: at its nominal speed a label takes at most this long (about 1.4x with the jitter). Long text,
@@ -62,7 +70,8 @@
     if (co) co.animate(pop, { duration: 350, delay: 100, easing: overshoot, fill: 'forwards' });
     svg.querySelectorAll('.atom:not(.co)').forEach((a, i) =>
       a.animate(pop, { duration: 350, delay: 500 + i * 60, easing: overshoot, fill: 'forwards' }));
-    svg.querySelector('.coord')?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: 1600, fill: 'forwards' });
+    svg.querySelector('.coord')?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: 1600, fill: 'forwards' })
+      .finished.then(drawn, () => {});
     svg.querySelector('.halo')?.animate([{ opacity: .12 }, { opacity: .35 }],
       { duration: 6000, delay: 1700, iterations: Infinity, direction: 'alternate', fill: 'both' });
   }
@@ -115,6 +124,7 @@
   const start = () => play().catch(err => {
     // Never leave content hidden: fall back to the finished page.
     root.classList.remove('js');
+    drawn();
     console.error(err);
   });
   document.readyState === 'loading' ? addEventListener('DOMContentLoaded', start) : start();

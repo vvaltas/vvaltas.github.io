@@ -23,6 +23,7 @@
 <script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const r=document.documentElement;r.classList.add('js');setTimeout(()=>{if(!r.dataset.motion)r.classList.remove('js')},4000)}</script>
 <script src="/assets/js/site.js" defer onerror="document.documentElement.classList.remove('js')"></script>
 <script src="/assets/js/theme.js" defer onerror="document.documentElement.classList.remove('theme-js')"></script>
+<script src="/assets/js/catalyst.js" defer onerror="document.documentElement.classList.add('no-catalyst')"></script>
 </head>
 <body>
 <div class="wrap">
@@ -33,8 +34,9 @@
   <div>
     <p class="eyebrow"><span class="sr-only">Computational chemistry</span><span aria-hidden="true" data-type data-speed="38">// computational chemistry</span></p>
     <h1>Vasili Valtas</h1>
-    <p class="lede">I’m a senior chemistry student at Binghamton University, applying to PhD programs for fall 2027. I use density functional theory to study how molecular catalysts work, and I test where machine-learned potentials can and can’t replace it.</p>
+    <p class="lede">I’m a senior chemistry student at Binghamton University, applying to PhD programs for fall 2027. I use quantum-mechanical simulations to study catalysts that could turn nitrate pollution into ammonia, and I test how far machine-learned models can be trusted to do the same job.</p>
   </div>
+  <div class="catalyst" data-catalyst data-more="/results/support-not-curvature/">
   <svg class="mol" viewBox="-240 -240 480 480" role="img" aria-label="Skeletal structure of cobalt phthalocyanine, the catalyst I study">
     <title>Cobalt phthalocyanine, the catalyst I study</title>
     <circle class="halo" r="60"/>
@@ -52,11 +54,13 @@
     <g class="atom"><circle cx="0" cy="115" r="13"/><text x="0" y="115">N</text></g>
     <g class="atom co"><circle r="21"/><text>Co</text></g>
   </svg>
+  </div>
 </header>
 
 <main>
 <section id="projects">
-  <h2 class="prompt"><span class="sr-only">Projects</span><span aria-hidden="true"><span class="ps">vasili@valtas:~$</span> <span class="cmd" data-type data-speed="85">ls projects/</span><span class="cursor"></span></span></h2>
+  <p class="prompt" aria-hidden="true"><span class="ps"><span class="who">vasili@valtas:</span>~$</span> <span class="cmd" data-type data-speed="85">ls projects/</span><span class="cursor"></span></p>
+  <h2 class="title">Projects</h2>
   <div class="grid" data-stagger>
     <div class="card" id="thesis">
       <span class="tag">research</span>
@@ -73,42 +77,49 @@
       <p class="meta">Computational Materials Physics · fall 2026</p>
       <p class="meta stack">ORCA · Quantum ESPRESSO · QM/MM · QM/MM molecular dynamics</p>
     </a>
-    <div class="card">
-      <span class="tag">research</span>
-      <h3>Testing a universal ML potential</h3>
-      <p>I benchmarked UMA, Meta’s universal machine-learned interatomic potential, against my own TPSSh calculations on reduced cobalt phthalocyanine. Its geometries come out close to DFT. Its reaction and spin-state energies don’t: on every step I compared, it disagreed with my DFT in sign, by 7 to 17 kcal/mol. Part of that gap is the reference itself, since cobalt spin-state energies depend strongly on the functional. I use UMA to pre-optimize structures and DFT for energies.</p>
-      <p class="meta">independent project · 2026</p>
-      <p class="meta stack">FairChem UMA · PyTorch · TPSSh reference data</p>
-    </div>
-    <div class="card">
-      <span class="tag">tooling</span>
-      <h3>Cluster automation</h3>
-      <p>Bash and Python tools for the Spiedie cluster: SLURM submission, restarting jobs from checkpoints, and pulling energies and geometries out of Gaussian output. They take most of the manual work out of multi-step scans and transition-state searches.</p>
-      <p class="meta stack">Bash · Python · SLURM · Gaussian 16</p>
-    </div>
-    <div class="card">
-      <span class="tag">earlier</span>
-      <h3>Diazonium coupling mechanisms</h3>
-      <p>Built and troubleshot the DFT calculations for a mechanistic study of diazonium coupling reactions, and surveyed the literature to narrow down which pathways to model. A manuscript is in preparation, with me as a co-author.</p>
-      <p class="meta">Prof. Sharath Chandra Mallojjala · 2025</p>
-      <p class="meta stack">Gaussian 16 · San Diego Supercomputer Center</p>
-    </div>
-    <div class="card">
-      <span class="tag">earlier</span>
-      <h3>Low-cost arsenic testing</h3>
-      <p>Worked on a team developing an inexpensive potentiostat for testing water for arsenic. I assembled the instrument, prepared the samples, ran the detection-limit tests and analyzed the data.</p>
-      <p class="meta">Tompkins Cortland Community College</p>
-    </div>
+  </div>
+  <div class="rows">
+    <details>
+      <summary><span class="file" aria-hidden="true">ml-potential</span><h3>Testing a universal ML potential</h3><span class="when">2026</span></summary>
+      <div class="more">
+        <p>I benchmarked UMA, Meta’s universal machine-learned interatomic potential, against my own TPSSh calculations on reduced cobalt phthalocyanine. Its geometries come out close to DFT. Its reaction and spin-state energies don’t: on every step I compared, it disagreed with my DFT in sign, by 7 to 17 kcal/mol. Part of that gap is the reference itself, since cobalt spin-state energies depend strongly on the functional. I use UMA to pre-optimize structures and DFT for energies.</p>
+        <p class="meta">independent project · 2026</p>
+        <p class="meta stack">FairChem UMA · PyTorch · TPSSh reference data</p>
+      </div>
+    </details>
+    <details>
+      <summary><span class="file" aria-hidden="true">cluster-tools</span><h3>Cluster automation</h3><span class="when">2026</span></summary>
+      <div class="more">
+        <p>Bash and Python tools for the Spiedie cluster: SLURM submission, restarting jobs from checkpoints, and pulling energies and geometries out of Gaussian output. They take most of the manual work out of multi-step scans and transition-state searches.</p>
+        <p class="meta stack">Bash · Python · SLURM · Gaussian 16</p>
+      </div>
+    </details>
+    <details>
+      <summary><span class="file" aria-hidden="true">diazonium</span><h3>Diazonium coupling mechanisms</h3><span class="when">2025</span></summary>
+      <div class="more">
+        <p>Built and troubleshot the DFT calculations for a mechanistic study of diazonium coupling reactions, and surveyed the literature to narrow down which pathways to model. A manuscript is in preparation, with me as a co-author.</p>
+        <p class="meta">Prof. Sharath Chandra Mallojjala · 2025</p>
+        <p class="meta stack">Gaussian 16 · San Diego Supercomputer Center</p>
+      </div>
+    </details>
+    <details>
+      <summary><span class="file" aria-hidden="true">arsenic</span><h3>Low-cost arsenic testing</h3><span class="when">2023–24</span></summary>
+      <div class="more">
+        <p>Worked on a team developing an inexpensive potentiostat for testing water for arsenic. I assembled the instrument, prepared the samples, ran the detection-limit tests and analyzed the data.</p>
+        <p class="meta">Tompkins Cortland Community College</p>
+      </div>
+    </details>
   </div>
 </section>
 
 <section id="about" class="about">
-  <h2 class="prompt"><span class="sr-only">Where I’m headed</span><span aria-hidden="true"><span class="ps">vasili@valtas:~$</span> <span class="cmd">cat where-im-headed.txt</span></span></h2>
+  <p class="prompt" aria-hidden="true"><span class="ps"><span class="who">vasili@valtas:</span>~$</span> <span class="cmd">cat where-im-headed.txt</span></p>
+  <h2 class="title">Where I’m headed</h2>
   <p>I want to discover catalysts, molecules and materials that are useful to people, with AI as a central part of how the research gets done. I graduate in May 2027. My education, experience and skills are on my <a href="/cv/">CV page</a>.</p>
 </section>
 </main>
 
-<footer class="site" id="contact"><span aria-hidden="true"><span class="ps">$</span> mail </span><span class="sr-only">Email: </span><a href="mailto:vasili@valtas.dev">vasili@valtas.dev</a></footer>
+<footer class="site" id="contact"><h2 class="title">Contact</h2><p><span aria-hidden="true"><span class="ps">$</span> mail </span><a href="mailto:vasili@valtas.dev">vasili@valtas.dev</a></p></footer>
 
 </div>
 </body>
