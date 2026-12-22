@@ -62,11 +62,11 @@ The light accent keeps mint's hue (about 165°) but is dark enough to read on wh
 | Section title (`h2.title`) | Schibsted Grotesk | 1.75rem (1.5rem on phones), 700, `--ink` |
 | Prompt (above a title) | Mono | 0.875rem, 400; user part `--mint`, command `--mute` |
 | Eyebrow (`// computational chemistry`) | Mono | 0.875rem, `--mint` |
-| Tag (`RESEARCH`) | Mono | 0.75rem, 500, uppercase, letter-spacing 0.06em, `--mint` |
+| Tag (`RESEARCH`) | Mono | 0.75rem, 600, uppercase, letter-spacing 0.06em, `--mint` |
 | Metadata (`honors thesis · Panetier group`) | Mono | 0.8rem, `--mute`, items separated by ` · ` |
 
 - **Sans:** Schibsted Grotesk (SIL OFL 1.1), variable weight 400–900.
-- **Mono:** JetBrains Mono (SIL OFL 1.1), weights 400, 500 and 600.
+- **Mono:** JetBrains Mono (SIL OFL 1.1), weights 400 and 600, subset to Latin plus the symbols the site uses. A character outside the subset falls back to the system mono: re-subset if a page needs one.
 - Both are self-hosted as `.woff2` files in `assets/fonts/`, loaded with `font-display: swap`. No Google Fonts and no third-party requests.
 - Fallback stacks: `system-ui, sans-serif` and `ui-monospace, SFMono-Regular, Menlo, monospace`.
 
@@ -97,30 +97,33 @@ Write in sentence case. Prompts and nav are lowercase, like real shell commands.
 - A page has one `h1` (`h1.title`, or the name on the home page); sections use `h2.title`.
 - `.ps` is mint and the command is `--mute`. Below 48rem `.who` is hidden, leaving `~$`.
 - The command is `inline-block`, so a short command moves to its own line as a whole instead of splitting at a hyphen. A command that may be longer than a phone line (the 404 page's path) adds `.wraps`: it wraps like text and the cursor stays right after its last character.
-- The `.cursor` block is 0.6em × 1.15em, mint, and blinks on a 1.05s `step-end` loop.
+- The `.cursor` block is 0.6em × 1.15em, mint, and blinks four times (1.05s each, `step-end`), then stays solid: nothing may blink for more than 5 seconds (WCAG 2.2.2).
 - **Only one cursor per page.** It sits on the most important prompt: `ls projects/` on the home page, and the tool's own prompt on a tool page.
 
 ### Card
 - Background `--surface` at 85% opacity, a 1px `--line` border, 10px radius, padding 1.4rem × 1.5rem.
 - Contents, top to bottom: tag, title, one- to three-sentence description, then the metadata line. An optional second metadata line (`.meta.stack`) lists methods or tools; it sits 0.2rem under the first.
-- **Hover:**
+- **Hover (linked cards only):**
   - the border turns mint;
   - the card lifts 3px;
   - it gains a glow: `0 0 0 1px var(--mint-dim), 0 10px 30px -10px var(--glow)`.
-- **The `→` arrow:** cards that link somewhere also show it in the top-right corner on hover. It slides in 6px. Cards without a link get the hover glow but no arrow, and they are a `<div>`, not an `<a>`.
+- **The link line (`.go`):** a card that links somewhere ends with a mint line saying what the click gives, such as "See the results →". It is always visible, since touch screens have no hover; on hover the arrow moves 4px. A card without a link has no arrow and no hover effect, and is a `<div>`, not an `<a>`.
+- **Full-width card (`.card.span`):** spans both columns, for an odd card out.
 - **Empty-state card** (`.card.empty`): a dashed border, a transparent background, and no hover effect. The styles exist, but the home page doesn't use one: there is no `tools/` placeholder.
 - **Static card (`.card.static`):** a card that holds a form or a result rather than pointing somewhere, such as a tool's input card. It looks like a card at rest but has no hover effect: no lift, no glow, no mint border.
 
 ### Project rows (`.rows`)
-The projects below the two featured cards, set like an `ls -l` listing. Each is a native `<details>`: the `summary` holds a mono file name (`aria-hidden`), an `h3`, a `.when` date and a mint `+` that becomes `−` when open. The body (`.more`) carries the full text and metadata. It works without JavaScript. On phones the file name sits above the title.
+The projects below the three featured cards, set like an `ls -l` listing. Each is a native `<details>`: the `summary` holds a mono file name (`aria-hidden`), an `h3`, a one-line `.sum` that says in plain words what the project is, a `.when` date and a mint `+` that becomes `−` when open. The body (`.more`) carries the full text and metadata. It works without JavaScript. On phones the file name sits above the title.
 
 ### 3D catalyst (`[data-catalyst]`, home and results pages)
 `assets/js/catalyst.js` fills the element with a canvas, a slider, view buttons and a readout. A page that uses it loads the script with `defer` and an `onerror` that adds `html.no-catalyst`. `data-more` adds a link to the write-up; `.wide` puts the controls beside the picture.
 - **What it shows:** cobalt phthalocyanine 3.35 Å above a carbon sheet 25.56 Å wide, which closes exactly at (6,6). Geometry is generated, idealized and labeled so. Bonds are plain sticks and hydrogens are left out. Nitrate is never drawn.
+- **In words first:** the panel opens by saying that the green molecule is the catalyst and that nitrate isn’t drawn. "Drag to turn" sits in the picture’s corner until the first drag. Ticks use plain names (flat, wide tube, medium, narrow); the note gives the (n,m) name.
+- **The dots (`.levels`):** the five energies as dots on stems above their stops, on a scale from 0 at the slider to 0.3 eV. Never join them with a line. They are clickable, `aria-hidden`, and the selected one is mint.
 - **Five stops only,** one per computed support, with the energies in the results page's table (`test_catalyst` compares them). Never show an in-between energy.
 - **The bend:** the molecule's arms tilt by the mean dome angle from molecular dynamics, drawn 4× larger (`EXAGGERATE`), and the panel says so. The readout always shows the true angle. The (8,8) tube had no such run: it reads "not run", and its drawn bend is labeled a guess.
 - **Drawing:** Canvas 2D, sorted by depth. The molecule is `--mint`, carbon is `--mute` and fades with distance, and each line has a `--bg` edge so nearer bonds pass in front. Colors come from the tokens and follow the theme.
-- **Controls:** drag to turn (vertical swipes still scroll on touch), `top`, `side` and `angled` buttons for people who can't drag, and a native range input with an `aria-valuetext`. On the results page the matching bar's label turns mint.
+- **Controls:** drag to turn (vertical swipes still scroll on touch), `top`, `side` and `angled` buttons for people who can't drag, and a native range input whose `aria-valuetext` carries the values and the note. The active view button has `aria-pressed` and a mint border until the model is dragged. On tablets the picture and controls sit side by side. On the results page the matching bar's label turns mint.
 - **Motion:** changes take 550ms, or none with reduced motion. It never spins by itself and draws only when something changes.
 - **Space:** the CSS holds the controls' height before the script runs (`catalyst-no-jump` probes). If you change the panel's text, run them.
 - Without the script, home shows the SVG molecule below and the results page shows its chart. Print does the same.
@@ -155,7 +158,7 @@ One histogram per support on a shared axis, for the molecular dynamics results. 
 - Charts open with a `.chart-name` in plain words.
 
 ### Line plot (`.plot`)
-For a line on a scientific axis, as in the gallium oxide review. The SVG holds only lines (`preserveAspectRatio="none"`, `non-scaling-stroke`); every label is HTML placed with `--x` and `--y` in percent, so text stays readable on phones. Mint is the main line, `--mute` the comparison, a thin `--ink` line a threshold. Lines are labeled at their ends, so there is no legend. A `.sr-only` table carries the numbers.
+For a line on a scientific axis, as in the gallium oxide review. The SVG holds only lines (`preserveAspectRatio="none"`, `non-scaling-stroke`); every label is HTML placed with `--x` and `--y` in percent, so text stays readable on phones. Mint is the main line, `--mute` the comparison, a thin `--ink` line a threshold. Solid means measured, dashed (`.est`) means estimated; the caption says where each comes from. Lines are labeled at their ends, so there is no legend. A `.sr-only` table carries the numbers.
 
 ### Theme
 Light or dark is chosen in this order:
@@ -178,7 +181,7 @@ How it is built:
 - **Browser color.** Two `<meta name="theme-color">` tags, one per `prefers-color-scheme`, each equal to that theme's `--bg`. After an explicit choice, both are set to the chosen theme's `--bg`: by the pre-paint script for a stored choice, and by `theme.js` on a click.
 
 ### Links in prose
-Mint text with no underline at rest. A 1px mint underline appears on hover. Keyboard focus shows a 2px mint outline with a 3px offset (`:focus-visible`), on every interactive element.
+Mint text with a 1px underline, always: color alone doesn’t mark a link (WCAG 1.4.1). On hover the text and line turn `--ink`. Keyboard focus shows a 2px mint outline with a 3px offset (`:focus-visible`), on every interactive element.
 
 ### Forms (for tools)
 - Inputs: `--surface` background, 1px `--line` border, 8px radius, mono text in `--ink`, 0.7rem × 0.9rem padding.
@@ -186,6 +189,10 @@ Mint text with no underline at rest. A 1px mint underline appears on hover. Keyb
 - Labels use mono, 0.8rem, `--mute`, lowercase.
 - Primary button: mint background, `--bg` text, mono 500, 6px radius.
 - The form and its result sit in a `.card.static`, so the card doesn't lift under the pointer while someone types. The key number is in mono, 1.5rem, `--ink`.
+
+### Large text and high contrast
+- The nav, view buttons and readouts wrap when the browser’s text size is raised (`big-text` probes, 200%).
+- In forced-colors mode the browser drops backgrounds, so bars, dots, lines and the slider use system colors there.
 
 ## Motion
 
@@ -199,12 +206,12 @@ Everything uses the easing `cubic-bezier(.2,.7,.2,1)` unless noted.
 | 0 | `// computational chemistry` types out, about 38ms per character with a small random jitter. |
 | 0 | At the same time, project cards appear one at a time, 110ms apart, each fading up 10px over 450ms. The last card is in by about 1.1s, so a reader who scrolls straight down never meets an empty grid. |
 | 500+ | The N atoms pop in one at a time, 60ms apart (350ms each, overshoot easing). |
-| ~1600 | The dashed Co–N bonds fade in (500ms). The halo breathes between 12% and 35% opacity on a 6s loop until the 3D model takes over. |
+| ~1600 | The dashed Co–N bonds fade in (500ms). The halo brightens once, from 12% to 35% over 3s. |
 | ~2100 | The 3D canvas replaces the drawing and tilts over 1.4s while the carbon sheet fades in. Using a control earlier hands over at once. |
 | eyebrow done + 500 | `ls projects/` types out, about 85ms per character. |
+| ~4200 | The cursor stops blinking and stays solid. |
 
-**Always on:**
-- The cursor blinks.
+**With the mouse:**
 - Graph-paper lines within 260px of the mouse brighten to `--grid-hot`. This is done with a radial mask that follows the pointer; there is no animation loop, just a CSS variable updated on `pointermove`. Only a mouse triggers it (`pointerType === 'mouse'`). On touchscreens the grid stays plain.
 
 **Hover:** 200–250ms transitions on color, border, shadow and transform.

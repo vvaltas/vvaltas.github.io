@@ -48,7 +48,7 @@ const visible=el=>{const cs=getComputedStyle(el);return cs.opacity!=='0'&&cs.vis
 # name: (page path, url suffix, width, timer mode, page tweak, check expression returning '' on pass or a reason)
 # Page tweaks (join several with "+"): "block-js" makes site.js fail to load; "stall-js" drops it, so the page stays as it
 # is before site.js runs; "stall-theme-js" drops theme.js, leaving only the head's pre-paint script; "os-light" (OS_THEME);
-# "block-catalyst" makes catalyst.js fail to load; "calm" turns on reduced motion;
+# "block-catalyst" makes catalyst.js fail to load; "calm" turns on reduced motion; "big-text" doubles the browser's text size;
 # "slow-load" holds back a tiny image for SLOW_MS, so the load event (and the check) comes that long after the page parses
 # while timers run for real. It records window._dcl, the DOMContentLoaded time.
 PROBES = {
@@ -60,9 +60,9 @@ PROBES = {
         "!document.documentElement.classList.contains('js') && $$('.grid .card').every(visible) && visible($('.eyebrow')) ? '' : 'content left hidden when site.js fails'"),
     # Regression: finished animation shows everything.
     "motion-done-390": ("/", "", 390, FAST, None,
-        "document.documentElement.classList.contains('js') && $$('.card.in').length===2 && $$('.mol .bond').length===$('.mol .bonds').getAttribute('d').match(/M/g).length && $('.cmd').textContent==='ls projects/' ? '' : 'animation did not finish cleanly'"),
+        "document.documentElement.classList.contains('js') && $$('.card.in').length===3 && $$('.mol .bond').length===$('.mol .bonds').getAttribute('d').match(/M/g).length && $('.cmd').textContent==='ls projects/' ? '' : 'animation did not finish cleanly'"),
     "motion-done-1280": ("/", "", 1280, FAST, None,
-        "$$('.card.in').length===2 && $$('.mol .bond').length===$('.mol .bonds').getAttribute('d').match(/M/g).length ? '' : 'animation did not finish cleanly'"),
+        "$$('.card.in').length===3 && $$('.mol .bond').length===$('.mol .bonds').getAttribute('d').match(/M/g).length ? '' : 'animation did not finish cleanly'"),
     # Regression: before typing, the cursor sits right after the prompt, not after a blank gap.
     "cursor-start": ("/", "", 1280, FROZEN, None,
         "($('#projects .cursor').getBoundingClientRect().left - $('#projects .ps').getBoundingClientRect().right) < 20 ? '' : 'gap between prompt and cursor'"),
@@ -77,7 +77,7 @@ PROBES = {
         "document.documentElement.scrollWidth<=innerWidth ? '' : `page is ${document.documentElement.scrollWidth}px wide`"),
     # The plot's labels stay on the page and clear of each other.
     "review-plot-360": ("/reviews/gallium-oxide/", "", 360, FAST, None,
-        "(()=>{const b=$$('.plot .end,.plot .tag-in,.plot .x,.plot .y').map(e=>e.getBoundingClientRect());"
+        "(()=>{const b=$$('.plot .end,.plot .x,.plot .y').map(e=>e.getBoundingClientRect());"
         "if(b.some(r=>r.left<0||r.right>innerWidth))return 'a label leaves the page';"
         "for(let i=0;i<b.length;i++)for(let j=0;j<i;j++)if(b[i].left<b[j].right&&b[j].left<b[i].right&&b[i].top<b[j].bottom&&b[j].top<b[i].bottom)return `labels ${j} and ${i} overlap`;return ''})()"),
     # The first frame, before site.js runs: the cursor already sits right after the prompt.
@@ -184,7 +184,7 @@ PROBES.update({
         "(()=>{" + PIC + "set(1);const seen=new Set([pic()]);for(const b of $$('.views button').slice(0,2)){b.click();seen.add(pic())}"
         "const n=seen.size;$$('.views button')[2].click();return n===3&&seen.has(pic()) ? '' : `${n} views, or angled did not return`})()"),
     "catalyst-drag": ("/", "", 1280, CALM_RAF, "calm",
-        "(()=>{" + PIC + "const c=$('.stage canvas'),a=pic(),ev=(t,x)=>c.dispatchEvent(new PointerEvent(t,{clientX:x,clientY:300,button:0}));c.setPointerCapture=()=>{};"
+        "(()=>{" + PIC + "const c=$('.stage canvas'),a=pic(),ev=(t,x)=>c.dispatchEvent(new PointerEvent(t,{clientX:x,clientY:300,button:0,isPrimary:true}));c.setPointerCapture=()=>{};"
         "ev('pointermove',900);if(pic()!==a)return 'moved without a press';ev('pointerdown',900);ev('pointermove',960);const b=pic();ev('pointerup',960);ev('pointermove',800);"
         "return b!==a&&pic()===b ? '' : 'drag did not turn the model, or kept turning after release'})()"),
     "catalyst-calm": ("/", "", 1280, CALM_RAF, "calm",
@@ -200,11 +200,11 @@ PROBES.update({
         "return $('.catalyst').classList.contains('live') ? '' : 'slider did not hand over'})()"),
     # If catalyst.js fails, the SVG stays, there are no controls and no space is held.
     "catalyst-blocked": ("/", "", 1280, FAST, "block-catalyst",
-        "!$('.panel')&&visible($('svg.mol'))&&getComputedStyle($('.catalyst')).minHeight!=='640px' ? '' : 'broken without catalyst.js'"),
+        "!$('.panel')&&visible($('svg.mol'))&&!(parseFloat(getComputedStyle($('.catalyst')).minHeight)>0) ? '' : 'broken without catalyst.js'"),
     "catalyst-blocked-results": (RESULTS, "", 1280, FAST, "block-catalyst",
         "$('.catalyst').getBoundingClientRect().height===0&&$$('.chart .row').every(visible) ? '' : 'empty space held without catalyst.js'"),
     "rows-open": ("/", "", 390, FAST, None,
-        "(()=>{const ds=$$('.rows details');if(ds.length!==5||ds.some(d=>d.open))return 'rows missing or open';"
+        "(()=>{const ds=$$('.rows details');if(ds.length!==4||ds.some(d=>d.open))return 'rows missing or open';"
         "for(const d of ds){const s=d.querySelector('summary');s.focus();if(document.activeElement!==s)return 'row not focusable';s.click();"
         "if(!d.open||!d.querySelector('.more p').getBoundingClientRect().height)return 'row did not open'}"
         "return document.documentElement.scrollWidth<=innerWidth ? '' : 'open rows widen the page'})()"),
@@ -215,6 +215,30 @@ for page_, path_ in (("home", "/"), ("results", RESULTS)):
         PROBES[f"catalyst-no-jump-{page_}-{w}"] = (path_, "", w, CALM_RAF, "calm",
             "(()=>{" + PIC + "const b=$('.catalyst'),m=parseFloat(getComputedStyle(b).minHeight),hs=[0,1,2,3,4].map(i=>{set(i);return b.getBoundingClientRect().height});"
             "return m>0&&hs.every(h=>Math.abs(h-m)<1) ? '' : `held ${m}px, needs ${Math.max(...hs)}px`})()")
+
+# The dots above the slider sit over their stops, light up with it and work as buttons; the view buttons show their state.
+PROBES.update({
+    "catalyst-levels": ("/", "", 390, CALM_RAF, "calm",
+        "(()=>{" + PIC + "const ls=$$('.level'),on=()=>ls.map(l=>+l.classList.contains('on')).join(''),mid=e=>{const r=e.getBoundingClientRect();return r.left+r.width/2};"
+        "if(ls.length!==5||on()!=='01000')return `start: ${on()}`;if(Math.abs(mid(ls[2])-mid($('.panel input')))>1)return 'dots off their stops';"
+        "ls[4].click();if(on()!=='00001'||$('.panel input').value!=='4')return `after click: ${on()}`;"
+        "if(!$('.panel input').getAttribute('aria-valuetext').includes($('.note').textContent))return 'note not announced';"
+        "const vs=$$('.views button');vs[1].click();return vs.map(v=>v.getAttribute('aria-pressed')).join()==='false,true,false' ? '' : 'pressed view not marked'})()"),
+    # Labels under the slider stay clear of each other.
+    "catalyst-ticks-360": ("/", "", 360, FAST, "calm",
+        "(()=>{const b=$$('.catalyst .ticks span').map(e=>e.getBoundingClientRect());return b.every((r,i)=>!i||r.left>=b[i-1].right+3) ? '' : 'tick labels touch'})()"),
+    # A linked card says so without hover, and the cursor stops blinking within 5 seconds (WCAG 2.2.2).
+    "card-link-shown": ("/", "", 390, FAST, None,
+        "visible($('a.card .arrow'))&&$('a.card .go').getBoundingClientRect().height>0 ? '' : 'nothing shows the card is a link'"),
+    "cursor-stops": ("/", "", 1280, "", None,
+        "(()=>{const t=$('.cursor').getAnimations()[0].effect.getComputedTiming();return t.endTime<=5000 ? '' : `blinks for ${t.endTime}ms`})()"),
+})
+# With the browser's text size doubled, nothing in the nav or the 3D panel runs off a phone screen.
+for page_, path_ in (("home", "/"), ("results", RESULTS), ("cv", "/cv/"), ("review", "/reviews/gallium-oxide/")):
+    PROBES[f"big-text-{page_}"] = (path_, "", 390, FAST, "calm+big-text",
+        "(()=>{if(getComputedStyle(document.documentElement).fontSize!=='32px')return 'text size not doubled';"
+        "const bad=$$('nav.site a,nav.site button,.views button,.panel input,.panel p,h1,h2').filter(e=>visible(e)&&e.getBoundingClientRect().right>innerWidth+.5);"
+        "return bad.length ? `off screen: ${bad.map(e=>e.textContent.slice(0,20)||e.tagName).join(' | ')}` : ''})()")
 
 # Important 4: nav must fit on one line inside the content column at common phone widths, theme toggle included.
 for w in (360, 375, 384, 390, 414, 768):
@@ -310,7 +334,8 @@ def main(only=None):
             prof.mkdir()
             dark = min([OS_THEME.get(t, 1) for t in (PROBES[name][4] or "").split("+")])
             (prof / "user.js").write_text(f'user_pref("ui.systemUsesDarkTheme", {dark});\n'
-                                          + ('user_pref("ui.prefersReducedMotion", 1);\n' if "calm" in (PROBES[name][4] or "") else ""))
+                                          + ('user_pref("ui.prefersReducedMotion", 1);\n' if "calm" in (PROBES[name][4] or "") else "")
+                                          + ('user_pref("font.size.variable.x-western", 32);\n' if "big-text" in (PROBES[name][4] or "") else ""))
             url = f"http://127.0.0.1:{port}/__probe/{name}{suffix}"
             subprocess.run(["firefox", "--headless", "--profile", str(prof), f"--window-size={width},900",
                             "--screenshot", str(Path(tmp) / f"{name}.png"), url],

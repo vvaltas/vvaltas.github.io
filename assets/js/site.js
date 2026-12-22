@@ -73,7 +73,7 @@
     svg.querySelector('.coord')?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: 1600, fill: 'forwards' })
       .finished.then(drawn, () => {});
     svg.querySelector('.halo')?.animate([{ opacity: .12 }, { opacity: .35 }],
-      { duration: 6000, delay: 1700, iterations: Infinity, direction: 'alternate', fill: 'both' });
+      { duration: 3000, delay: 1700, fill: 'both' });
   }
 
   async function play() {
@@ -96,7 +96,7 @@
     // Typing and the card stagger run side by side, so the cards are in within about a second of load.
     await Promise.all([typeAll(), stagger()]);
     // Done: stop listening, so leaving the tab or scrolling later can't call finish(), which would cancel the halo's
-    // breathing and drop html.js. finish() itself is a no-op from here on.
+    // glow and drop html.js. finish() itself is a no-op from here on.
     removeEventListener('hashchange', finish);
     document.removeEventListener('visibilitychange', hidden);
     removeEventListener('scroll', away);

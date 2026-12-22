@@ -70,39 +70,39 @@
       <p class="meta stack">Gaussian 16 · TPSSh-D3(BJ) · SMD water · PES scans · transition-state searches</p>
     </div>
     <a class="card" href="/results/support-not-curvature/">
-      <span class="arrow" aria-hidden="true">→</span>
       <span class="tag">course project</span>
       <h3>Support, not curvature</h3>
-      <p>Does a curved carbon nanotube change how cobalt phthalocyanine binds nitrate, compared with flat graphene? Barely. Any carbon support makes binding easier, and the cause is electronic: about one electron moves from the catalyst onto the support. The tube’s curvature hardly matters.</p>
+      <p>Does the shape of the carbon under a catalyst matter? I simulated cobalt phthalocyanine on a flat carbon sheet and on rolled-up tubes. Every support I modeled makes it easier for nitrate to attach, and how curved it is hardly matters. The reason looks electronic: about one electron moves from the catalyst onto the carbon.</p>
       <p class="meta">Computational Materials Physics · fall 2026</p>
       <p class="meta stack">ORCA · Quantum ESPRESSO · QM/MM · QM/MM molecular dynamics</p>
+      <p class="go">See the results <span class="arrow" aria-hidden="true">→</span></p>
     </a>
+    <div class="card span" id="ml-potential">
+      <span class="tag">independent project</span>
+      <h3>Testing a universal ML potential</h3>
+      <p>Can UMA, Meta’s machine-learned model of atoms, stand in for my much slower quantum calculations? For shapes, nearly: its geometries come out close to DFT. For energies, no: on all four reaction and spin-state steps I compared, its small version disagreed with my TPSSh calculations in sign, by 7 to 17 kcal/mol.</p>
+      <p>Some of that gap may not be UMA’s fault. It learned from a different DFT functional than the one I used, and cobalt spin-state energies depend strongly on that choice. For now I use UMA to pre-optimize structures and DFT for energies.</p>
+      <p class="meta">reduced cobalt phthalocyanine · 2026</p>
+      <p class="meta stack">FairChem UMA (small) · PyTorch · TPSSh reference data</p>
+    </div>
   </div>
   <div class="rows">
     <details>
-      <summary><span class="file" aria-hidden="true">ml-potential</span><h3>Testing a universal ML potential</h3><span class="when">2026</span></summary>
+      <summary><span class="file" aria-hidden="true">gallium-oxide</span><h3>Can gallium vacancies make Ga₂O₃ p-type?</h3><span class="sum">Can missing atoms give this semiconductor a new way to carry current? Not convincingly yet at room temperature.</span><span class="when">2026</span></summary>
       <div class="more">
-        <p>I benchmarked UMA, Meta’s universal machine-learned interatomic potential, against my own TPSSh calculations on reduced cobalt phthalocyanine. Its geometries come out close to DFT. Its reaction and spin-state energies don’t: on every step I compared, it disagreed with my DFT in sign, by 7 to 17 kcal/mol. Part of that gap is the reference itself, since cobalt spin-state energies depend strongly on the functional. I use UMA to pre-optimize structures and DFT for energies.</p>
-        <p class="meta">independent project · 2026</p>
-        <p class="meta stack">FairChem UMA · PyTorch · TPSSh reference data</p>
-      </div>
-    </details>
-    <details>
-      <summary><span class="file" aria-hidden="true">gallium-oxide</span><h3>Can gallium vacancies make Ga₂O₃ p-type?</h3><span class="when">2026</span></summary>
-      <div class="more">
-        <p>Some groups report that this semiconductor can carry current through “holes” when gallium atoms are missing. I reviewed the evidence: the vacancies are real, but they hold their holes too tightly to work at room temperature. <a href="/reviews/gallium-oxide/">Read the summary</a>.</p>
+        <p>Some groups report that this semiconductor can carry current through “holes” when gallium atoms are missing. I reviewed the evidence: the vacancies are real, but nobody has convincingly shown them working well enough at room temperature. <a href="/reviews/gallium-oxide/">Read the summary</a>.</p>
         <p class="meta">literature review and poster · chemistry senior seminar · fall 2026</p>
       </div>
     </details>
     <details>
-      <summary><span class="file" aria-hidden="true">cluster-tools</span><h3>Cluster automation</h3><span class="when">2026</span></summary>
+      <summary><span class="file" aria-hidden="true">cluster-tools</span><h3>Cluster automation</h3><span class="sum">Scripts that submit, restart and read supercomputer jobs.</span><span class="when">2026</span></summary>
       <div class="more">
         <p>Bash and Python tools for the Spiedie cluster: SLURM submission, restarting jobs from checkpoints, and pulling energies and geometries out of Gaussian output. They take most of the manual work out of multi-step scans and transition-state searches.</p>
         <p class="meta stack">Bash · Python · SLURM · Gaussian 16</p>
       </div>
     </details>
     <details>
-      <summary><span class="file" aria-hidden="true">diazonium</span><h3>Diazonium coupling mechanisms</h3><span class="when">2025</span></summary>
+      <summary><span class="file" aria-hidden="true">diazonium</span><h3>Diazonium coupling mechanisms</h3><span class="sum">Working out how a family of reactions happens. Manuscript in preparation, with me as a co-author.</span><span class="when">2025</span></summary>
       <div class="more">
         <p>Built and troubleshot the DFT calculations for a mechanistic study of diazonium coupling reactions, and surveyed the literature to narrow down which pathways to model. A manuscript is in preparation, with me as a co-author.</p>
         <p class="meta">Prof. Sharath Chandra Mallojjala · 2025</p>
@@ -110,7 +110,7 @@
       </div>
     </details>
     <details>
-      <summary><span class="file" aria-hidden="true">arsenic</span><h3>Low-cost arsenic testing</h3><span class="when">2023–24</span></summary>
+      <summary><span class="file" aria-hidden="true">arsenic</span><h3>Low-cost arsenic testing</h3><span class="sum">Helping build a cheap instrument that tests water for arsenic.</span><span class="when">2023–24</span></summary>
       <div class="more">
         <p>Worked on a team developing an inexpensive potentiostat for testing water for arsenic. I assembled the instrument, prepared the samples, ran the detection-limit tests and analyzed the data.</p>
         <p class="meta">Tompkins Cortland Community College</p>

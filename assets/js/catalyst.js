@@ -17,15 +17,15 @@
   // sheet: how visible the carbon is. bend: 1/radius. span: Å across the stage. mid: height of the view's center.
   const STOPS = [
     { name: 'no support', tick: 'none', dg: 0.29, dome: 0, bendText: 'about 0°', sheet: 0, bend: 0, span: 19, mid: 0,
-      note: 'Without carbon, nitrate binds least easily.' },
-    { name: 'graphene', tick: 'graphene', dg: 0.12, dome: 0.8, sheet: 1, bend: 0, span: 30, mid: -1.7,
-      note: 'A flat carbon sheet makes binding easier.' },
-    { name: '(12,12) nanotube', tick: '12,12', dg: 0.12, dome: 3.7, sheet: 1, bend: 1 / radius(12), span: 31, mid: -4,
-      note: 'Rolling the sheet into a tube changes almost nothing.' },
-    { name: '(8,8) nanotube', tick: '8,8', dg: 0.12, drawnDome: 4.9, bendText: 'not run', sheet: 1, bend: 1 / radius(8), span: 31, mid: -5.5,
-      note: 'Still almost no difference. The bend shown is a guess.' },
-    { name: '(6,6) nanotube', tick: '6,6', dg: 0.08, dome: 6.1, sheet: 1, bend: 1 / radius(6), span: 29, mid: -5.5,
-      note: 'A small shift, at or below what this model can resolve.' },
+      note: 'With no carbon, nitrate attaches least easily.' },
+    { name: 'graphene', tick: 'flat', dg: 0.12, dome: 0.8, sheet: 1, bend: 0, span: 30, mid: -1.7,
+      note: 'Flat carbon (graphene) makes attaching easier.' },
+    { name: '(12,12) nanotube', tick: 'wide tube', dg: 0.12, dome: 3.7, sheet: 1, bend: 1 / radius(12), span: 31, mid: -4,
+      note: 'Rolled into a (12,12) nanotube: almost no change.' },
+    { name: '(8,8) nanotube', tick: 'medium', dg: 0.12, drawnDome: 4.9, bendText: 'not run', sheet: 1, bend: 1 / radius(8), span: 31, mid: -5.5,
+      note: '(8,8) nanotube: still no real change. The bend drawn is a guess.' },
+    { name: '(6,6) nanotube', tick: 'narrow', dg: 0.08, dome: 6.1, sheet: 1, bend: 1 / radius(6), span: 29, mid: -5.5,
+      note: '(6,6) nanotube: slightly easier, but too little to be sure of.' },
   ];
 
   // One quarter of the ligand in the SVG's units (one ring arm and one bridging N), turned four times.
@@ -82,7 +82,8 @@
     return;
   }
 
-  const TOP = { yaw: 0, pitch: 0 }, SIDE = { yaw: 0, pitch: Math.PI / 2 }, HOME = { yaw: .5, pitch: 1.12 };
+  const TOP = { yaw: 0, pitch: 0 }, SIDE = { yaw: 0, pitch: Math.PI / 2 }, HOME = { yaw: .5, pitch: .95 };
+  const FIT = 1.375;  // the picture's width is at most this many times the stage's height
   const START = 1;  // graphene
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const root = document.documentElement;
@@ -104,28 +105,37 @@
     stage.append(canvas);
 
     const id = `support-${index}`;
-    const label = make('label', '', 'carbon support');
+    const label = make('label', '', 'carbon underneath');
     label.htmlFor = id;
+    const intro = make('p', 'intro', 'The green molecule is the catalyst. Before it can turn nitrate into ammonia, nitrate has to attach to it (not drawn). Slide to change the carbon underneath.');
+    const hint = make('span', 'hint', 'drag to turn');
+    hint.setAttribute('aria-hidden', 'true');
+    stage.append(hint);
     const views = make('div', 'views');
     const slider = make('input');
     Object.assign(slider, { id, type: 'range', min: 0, max: STOPS.length - 1, step: 1 });
     slider.value = START;
-    const ticks = make('div', 'ticks');
-    ticks.setAttribute('aria-hidden', 'true');
+    // The five energies as dots above their stops. Never joined up: there is nothing in between.
+    const levels = make('div', 'levels'), ticks = make('div', 'ticks');
+    levels.append(make('span', 'way', 'lower = easier'));
+    for (const e of [levels, ticks]) e.setAttribute('aria-hidden', 'true');
     STOPS.forEach((s, i) => {
-      const t = make('span', '', s.tick);
-      t.style.setProperty('--at', i / (STOPS.length - 1));
-      t.addEventListener('click', () => { slider.value = i; choose(i); });
-      ticks.append(t);
+      const t = make('span', '', s.tick), dot = make('span', 'level');
+      dot.style.setProperty('--v', s.dg);
+      for (const [e, parent] of [[t, ticks], [dot, levels]]) {
+        e.style.setProperty('--at', i / (STOPS.length - 1));
+        e.addEventListener('click', () => { slider.value = i; choose(i); });
+        parent.append(e);
+      }
     });
     const readouts = make('div', 'readouts'), value = make('strong'), bendValue = make('strong');
-    for (const [text, v] of [['nitrate binding ', value], ['molecule’s bend ', bendValue]]) {
+    for (const [text, v] of [['cost to attach nitrate ', value], ['molecule’s bend ', bendValue]]) {
       const p = make('p', 'readout', text);
       p.append(v);
       readouts.append(p);
     }
     const note = make('p', 'note');
-    const foot = make('p', 'fine', `Lower energy means easier binding. The bend comes from molecular dynamics and is drawn ${EXAGGERATE}× larger. Idealized geometry; wider tubes are cut open.`);
+    const foot = make('p', 'fine', `The bend comes from molecular dynamics, except the medium tube’s, and is drawn ${EXAGGERATE}× larger. Idealized geometry; wider tubes are cut open.`);
     if (box.dataset.more) {
       const a = make('a', '', 'How I got these numbers');
       a.href = box.dataset.more;
@@ -133,7 +143,7 @@
     }
     const bar = make('div', 'bar-top');
     bar.append(label, views);
-    panel.append(bar, slider, ticks, readouts, note, foot);
+    panel.append(intro, bar, levels, slider, ticks, readouts, note, foot);
     box.append(stage, panel);
 
     const ctx = canvas.getContext('2d');
@@ -174,7 +184,7 @@
       const { w, h } = size;
       if (!w || !live) return;
       const cy = Math.cos(view.yaw), sy = Math.sin(view.yaw), cp = Math.cos(view.pitch), sp = Math.sin(view.pitch);
-      const px = Math.min(w, h * 1.25) / view.span, far = 75;
+      const px = Math.min(w, h * FIT) / view.span, far = 75;
       // Turn about the vertical axis, tilt toward the viewer, then mild perspective. d is depth, larger is nearer.
       const project = p => {
         const x = p.x * cy - p.y * sy, y = p.x * sy + p.y * cy, z = p.z - view.mid;
@@ -239,11 +249,11 @@
 
     function describe(i) {
       const s = STOPS[i];
-      slider.setAttribute('aria-valuetext', `${s.name}, nitrate binding ${energy(s)}, molecule’s bend ${bent(s)}`);
+      slider.setAttribute('aria-valuetext', `${s.name}, cost to attach nitrate ${energy(s)}, molecule’s bend ${bent(s)}. ${s.note}`);
       value.textContent = energy(s);
       bendValue.textContent = bent(s);
       note.textContent = s.note;
-      [...ticks.children].forEach((t, j) => t.classList.toggle('on', i === j));
+      for (const set of [ticks.children, levels.querySelectorAll('.level')]) [...set].forEach((e, j) => e.classList.toggle('on', i === j));
       for (const r of rows) r.classList.toggle('on', Number(r.dataset.stop) === i);
       canvas.setAttribute('aria-label', i
         ? `3D model: cobalt phthalocyanine on ${s.name === 'graphene' ? 'a flat graphene sheet' : 'a ' + s.name}`
@@ -257,7 +267,7 @@
       if (svg) {
         // Match the drawing's size on screen, so the canvas starts exactly where the SVG was.
         const drawn = svg.getBoundingClientRect().width;
-        if (drawn) view.span = Math.min(size.w, size.h * 1.25) / (drawn / 480 * SVG_UNITS);
+        if (drawn) view.span = Math.min(size.w, size.h * FIT) / (drawn / 480 * SVG_UNITS);
         svg.setAttribute('aria-hidden', 'true');
       } else Object.assign(view, to);
       box.classList.add('live');
@@ -268,13 +278,16 @@
     function go(to, ms) { live ? animate({ ...(tween && tween.to), ...to }, ms) : handOver({ ...HOME, ...shape(Number(slider.value)), ...to }, ms); }
     function choose(i) { describe(i); go(shape(i), 550); }
 
+    const pressed = b => { for (const v of views.children) v.setAttribute('aria-pressed', v === b); };
     slider.addEventListener('input', () => choose(Number(slider.value)));
     for (const [name, to] of [['top', TOP], ['side', SIDE], ['angled', HOME]]) {
       const b = make('button', '', name);
       b.type = 'button';
       b.setAttribute('aria-label', `${name} view`);
+      b.setAttribute('aria-pressed', to === HOME);
       b.addEventListener('click', () => {
         const turn = 2 * Math.PI * Math.round((view.yaw - to.yaw) / (2 * Math.PI));  // the short way round
+        pressed(b);
         go({ yaw: to.yaw + turn, pitch: to.pitch }, 550);
       });
       views.append(b);
@@ -282,7 +295,7 @@
 
     let last = null;
     canvas.addEventListener('pointerdown', e => {
-      if (e.button) return;
+      if (e.button || e.isPrimary === false) return;  // a second finger is a pinch, not a turn
       handOver();
       // The hand takes over the view; a roll already under way still finishes.
       if (tween) for (const k of ['yaw', 'pitch']) delete tween.to[k];
@@ -290,7 +303,9 @@
       canvas.setPointerCapture(e.pointerId);
     });
     canvas.addEventListener('pointermove', e => {
-      if (!last) return;
+      if (!last || e.isPrimary === false) return;
+      hint.remove();
+      pressed(null);
       view.yaw += (e.clientX - last.x) * .01;
       view.pitch = Math.min(1.75, Math.max(0, view.pitch - (e.clientY - last.y) * .01));
       last = { x: e.clientX, y: e.clientY };

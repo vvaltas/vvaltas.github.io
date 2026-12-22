@@ -64,7 +64,7 @@ def test_config_excludes():
 
 def test_fonts():
     fonts = ROOT / "assets/fonts"
-    for f in ("schibsted-grotesk.woff2", "jetbrains-mono-400.woff2", "jetbrains-mono-500.woff2", "jetbrains-mono-600.woff2"):
+    for f in ("schibsted-grotesk.woff2", "jetbrains-mono-400.woff2", "jetbrains-mono-600.woff2"):
         assert (fonts / f).read_bytes()[:4] == b"wOF2", f"{f} is not WOFF2"
     for f in ("OFL-schibsted-grotesk.txt", "OFL-jetbrains-mono.txt"):
         assert (fonts / f).is_file(), f"missing {f}"
@@ -300,8 +300,6 @@ HIDES = re.compile(r"(?:^|[;{])(display:none|visibility:hidden|opacity:0|stroke-
 HIDING_ALLOWED = {
     # The "./" hint before a nav link: CSS-generated decoration, shown on hover; the link text itself is never hidden.
     ("nav.site .links a::before", ""): "hover-only decoration",
-    # The aria-hidden "→" on a linked card, shown on hover; the card's text is never hidden.
-    (".card .arrow", ""): "hover-only decoration",
     # The theme toggle does nothing without theme.js, so it is shown only under html.theme-js (test_toggle_hidden_without_js).
     ("nav.site .theme", ""): "no dead button without JS",
     # The cursor's blink keyframe: decoration, and reduced motion turns the animation off.
@@ -482,7 +480,7 @@ def test_cv_page():
 def test_results_page():
     rel = "results/support-not-curvature/index.html"
     text = (ROOT / rel).read_text(encoding="utf-8")
-    for needle in ("Any carbon support helps", "mailto:vasili@valtas.dev", "about 0.2 eV", "def2-TZVP",
+    for needle in ("Every support I modeled helps", "mailto:vasili@valtas.dev", "about 0.2 eV", "def2-TZVP",
                    "doi.org/10.1021/acscatal.3c05540", "(6,6) CNT", "Limitations"):
         assert needle in text, f"results page is missing {needle!r}"
     # Thesis-overlapping details are blocked by the owner's local pre-push hook, not listed in this public file.
@@ -829,24 +827,31 @@ def test_catalyst_pages():
 # ---------------- gallium oxide review ----------------
 
 def test_review_estimate():
-    """The table and labels on the review page match the formulas in its caption."""
+    """The dashed line on the review page follows the formula in its caption, and the labels, lines and table agree."""
     from math import exp, log10
     text = (ROOT / "reviews/gallium-oxide/index.html").read_text(encoding="utf-8")
+
+    def line(cls):
+        d = re.search(rf'<path class="{cls}" d="([^"]+)"', text).group(1)
+        return [(850 - float(x) * 5.5, 18 - float(y) * .18) for x, y in re.findall(r"([\d.]+) ([\d.]+)", d)]
+
+    def estimate(t):
+        return log10(2e10 * (t / 520) ** 1.5 * exp(-1.24 / 8.617e-5 * (1 / t - 1 / 520)))
+
+    est = line("grown est")
+    assert len(est) > 8 and all(abs(p - estimate(t)) < .05 for t, p in est), "the dashed line doesn't follow the formula"
+    assert 5 < 10 ** est[-1][1] < 20 and "roughly 10 holes per cm³" in text, "the room-temperature estimate is off"
     sup = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹", "0123456789")
-
-    def holes(t, div, power):
-        return 5.6e14 * (t / 850) ** power * exp(-1.24 / (div * 8.617e-5) * (1 / t - 1 / 850))
-
-    def value(cell):
-        m = re.fullmatch(r"([\d.]+) × 10([⁰¹²³⁴⁵⁶⁷⁸⁹]+)", cell)
-        return float(m[1]) * 10 ** int(m[2].translate(sup)) if m else float(cell.removeprefix("about "))
-
     rows = re.findall(r"<tr><td>(\d+) K</td><td>([^<]+)</td><td>([^<]+)</td></tr>", text)
-    assert [r[0] for r in rows] == ["850", "700", "500", "300"], "estimate table rows missing"
-    for t, best, worst in rows:
-        for cell, args in ((best, (2, .75)), (worst, (1, 1.5))):
-            assert abs(log10(value(cell) / holes(int(t), *args))) < .02, f"{t} K: {cell} doesn't match the formula"
-    assert 1.8e8 < 1e16 / holes(300, 2, .75) < 2.2e8 and "200 million times" in text, "the 200-million claim is off"
+    assert [r[0] for r in rows] == ["850", "700", "600", "300"], "table rows missing"
+    for col, cls in ((1, "grown"), (2, "annealed")):
+        pts = {round(t): p for t, p in line(cls)}
+        for row in rows:
+            m = re.fullmatch(r"([\d.]+) × 10([⁰¹²³⁴⁵⁶⁷⁸⁹]+)", row[col])
+            assert m or "extrapolated" in row[col], f"{row[0]} K: unreadable cell {row[col]}"
+            if m:
+                assert abs(log10(float(m[1])) + int(m[2].translate(sup)) - pts[int(row[0])]) < .1, f"{row[0]} K: table and {cls} line differ"
+    assert 40 < 1e16 / 10 ** line("annealed")[-1][1] < 60 and "50 times below" in text, "the 50-times claim is off"
 
 
 # ---------------- light and dark themes ----------------

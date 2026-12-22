@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Can gallium vacancies make Ga₂O₃ p-type? · Vasili Valtas</title>
-<meta name="description" content="Can missing gallium atoms make gallium oxide conduct through holes? A review of the evidence: yes when it is hot, no at room temperature.">
+<meta name="description" content="Can missing gallium atoms make gallium oxide conduct through holes? A review of the evidence: plausible when it is hot, not convincingly shown at room temperature.">
 <link rel="canonical" href="https://valtas.dev/reviews/gallium-oxide/">
 <meta name="theme-color" content="#0a0f14" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f5f8fa" media="(prefers-color-scheme: light)">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Can gallium vacancies make Ga₂O₃ p-type?">
-<meta property="og:description" content="Can missing gallium atoms make gallium oxide conduct through holes? A review of the evidence: yes when it is hot, no at room temperature.">
+<meta property="og:description" content="Can missing gallium atoms make gallium oxide conduct through holes? A review of the evidence: plausible when it is hot, not convincingly shown at room temperature.">
 <meta property="og:url" content="https://valtas.dev/reviews/gallium-oxide/">
 <meta property="og:image" content="https://valtas.dev/assets/og.png">
 <meta property="og:image:width" content="1200">
@@ -33,37 +33,36 @@
 <section class="results page-head">
   <p class="prompt" aria-hidden="true"><span class="ps"><span class="who">vasili@valtas:</span>~$</span> <span class="cmd" data-type data-speed="55">cat gallium-oxide-review.md</span><span class="cursor"></span></p>
   <h1 class="title">Can gallium vacancies make Ga₂O₃ p-type?</h1>
-  <p class="lede">A literature review. My answer: when it’s hot, yes. At room temperature, no.</p>
+  <p class="lede">A literature review. My answer: plausibly when it’s hot. At room temperature, not convincingly shown yet.</p>
   <p class="prose">Gallium oxide (β-Ga₂O₃) is a transparent semiconductor for high-power electronics. Giving it extra electrons, or making it n-type, is easy. Making it p-type, so that current is carried by missing electrons (“holes”), is hard, because each hole gets stuck on a single oxygen atom. Yet some groups report p-type behavior in undoped Ga₂O₃ and credit gallium vacancies: spots in the crystal where a gallium atom is missing. For my chemistry senior seminar I asked whether that explanation holds up.</p>
   <ul class="findings">
-    <li><strong>The vacancies are real.</strong> Growing the crystal in plenty of oxygen should create gallium vacancies and holes, and positron (<a href="https://doi.org/10.1063/1.4922814">Korhonen et al., 2015</a>) and electron microscopy (<a href="https://doi.org/10.1103/PhysRevX.9.041027">Johnson et al., 2019</a>) experiments find the vacancies.</li>
-    <li><strong>They hold on to their holes.</strong> Electron paramagnetic resonance still sees holes stuck next to gallium vacancies at room temperature (<a href="https://doi.org/10.1063/1.4983814">Kananen et al., 2017</a>). A stuck hole can’t carry current.</li>
-    <li><strong>The oxygen-grown films were only measured hot.</strong> All the usable data are from 530 K and above (<a href="https://doi.org/10.1039/C9TC02910A">Chikoidze et al., 2019</a>). Extrapolated to room temperature, the as-grown film has about 200 million times too few holes to be useful.</li>
-    <li><strong>The best counterexamples aren’t settled.</strong> Annealing in oxygen gave about 1,000 times more holes and lowered the activation energy from 1.24 eV to 0.56 and 0.17 eV, but the defect behind the 0.17 eV level was never identified directly. Another group saw room-temperature holes after heating crystals in hydrogen (<a href="https://doi.org/10.1038/s41598-020-62948-2">Islam et al., 2020</a>), but didn’t measure how much hydrogen went in.</li>
+    <li><strong>The vacancies are real.</strong> Growing the crystal in plenty of oxygen should create gallium vacancies and holes, and positron (<a href="https://doi.org/10.1063/1.4922814">Korhonen et al., 2015</a>) and electron microscopy (<a href="https://doi.org/10.1103/PhysRevX.9.041027">Johnson et al., 2019</a>) experiments find them, though the microscope saw them in pairs with an extra metal atom wedged between them, not alone.</li>
+    <li><strong>They hold on to their holes.</strong> In crystals bombarded with neutrons to create vacancies, electron paramagnetic resonance still sees holes stuck next to them at room temperature (<a href="https://doi.org/10.1063/1.4983814">Kananen et al., 2017</a>). A stuck hole can’t carry current.</li>
+    <li><strong>The as-grown film only works hot.</strong> Its hole measurements stop at about 520 K (<a href="https://doi.org/10.1039/C9TC02910A">Chikoidze et al., 2019</a>). Following their slope down to room temperature leaves roughly 10 holes per cm³, which is effectively none.</li>
+    <li><strong>Annealing gets closer, but not there.</strong> After heating the film in oxygen, the same group reports about 1,000 times more holes, and measured them down to room temperature. Their graph shows about 2 × 10¹⁴ per cm³ there, some 50 times below the 10¹⁶ I’d call useful. The activation energy fell from 1.24 eV to 0.56 and 0.17 eV, but the defect behind the 0.17 eV level is only tentatively assigned, to paired gallium and oxygen vacancies.</li>
+    <li><strong>Hydrogen may be involved.</strong> Another group saw room-temperature holes after heating crystals in hydrogen (<a href="https://doi.org/10.1038/s41598-020-62948-2">Islam et al., 2020</a>) and credits gallium vacancies that have picked up hydrogen, but didn’t measure how much went in.</li>
   </ul>
   <figure class="chart cooling">
-    <p class="chart-name">Free holes left as the film cools, per cm³</p>
+    <p class="chart-name">Free holes left as the films cool, per cm³</p>
     <div class="plot" aria-hidden="true">
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="need" d="M0 11.1H100"/><path class="worst" d="M0.0 18.1L4.5 19.4L9.1 20.8L13.6 22.4L18.2 24.0L22.7 25.7L27.3 27.5L31.8 29.5L36.4 31.6L40.9 33.9L45.5 36.3L50.0 39.0L54.5 41.9L59.1 45.1L63.6 48.6L68.2 52.4L72.7 56.7L77.3 61.4L81.8 66.7L86.4 72.8L90.9 79.6L95.5 87.5L100.0 96.7"/><path class="best" d="M0.0 18.1L4.5 18.7L9.1 19.5L13.6 20.2L18.2 21.0L22.7 21.9L27.3 22.8L31.8 23.8L36.4 24.8L40.9 26.0L45.5 27.2L50.0 28.5L54.5 30.0L59.1 31.6L63.6 33.3L68.2 35.2L72.7 37.4L77.3 39.7L81.8 42.4L86.4 45.4L90.9 48.8L95.5 52.8L100.0 57.4"/></svg>
-      <span class="dot" style="--x:0;--y:18.1"></span>
-      <span class="tag-in" style="--y:18.1">measured at 850 K</span>
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="need" d="M0 11.1H100"/><path class="grown" d="M0.0 18.1L9.1 19.7L18.2 22.2L27.3 25.4L36.4 30.0L45.5 34.2L60.0 42.8"/><path class="grown est" d="M60.0 42.8L63.6 45.6L67.3 48.6L70.9 51.9L74.5 55.5L78.2 59.4L81.8 63.8L85.5 68.5L89.1 73.8L92.7 79.7L96.4 86.3L100.0 93.7"/><path class="annealed" d="M0.0 5.8L18.2 8.6L27.3 9.2L36.4 9.6L45.5 11.1L54.5 12.8L63.6 14.3L72.7 15.4L81.8 16.8L90.9 18.3L100.0 20.1"/></svg>
       <span class="y" style="--y:100.0">1</span><span class="y" style="--y:77.8">10⁴</span><span class="y" style="--y:55.6">10⁸</span><span class="y" style="--y:33.3">10¹²</span><span class="y" style="--y:11.1">10¹⁶</span><span class="x" style="--x:0.0">850 K</span><span class="x" style="--x:27.3">700</span><span class="x" style="--x:63.6">500</span><span class="x" style="--x:100.0">300 K</span>
-      <span class="end" style="--y:11.1">useful: 10¹⁶ or more</span>
-      <span class="end" style="--y:57.4">best case: 5 × 10⁷</span>
-      <span class="end" style="--y:96.7">worst case: about 4</span>
+      <span class="end up" style="--y:11.1">useful: 10¹⁶ or more</span>
+      <span class="end down" style="--y:20.1">annealed: 2 × 10¹⁴</span>
+      <span class="end up" style="--y:93.7">as grown: about 10, estimated</span>
     </div>
     <table class="sr-only">
-      <caption>Estimated holes per cubic centimeter in the as-grown film; useful p-type material needs at least 10¹⁶</caption>
-      <tr><th scope="col">Temperature</th><th scope="col">Best case</th><th scope="col">Worst case</th></tr>
-      <tr><td>850 K</td><td>5.6 × 10¹⁴</td><td>5.6 × 10¹⁴</td></tr>
-      <tr><td>700 K</td><td>7.9 × 10¹³</td><td>1.1 × 10¹³</td></tr>
-      <tr><td>500 K</td><td>1.0 × 10¹²</td><td>1.8 × 10⁹</td></tr>
-      <tr><td>300 K</td><td>4.7 × 10⁷</td><td>about 4</td></tr>
+      <caption>Holes per cubic centimeter in the two films, read from the paper’s graph; useful p-type material needs roughly 10¹⁶</caption>
+      <tr><th scope="col">Temperature</th><th scope="col">As-grown film</th><th scope="col">Annealed film</th></tr>
+      <tr><td>850 K</td><td>5.6 × 10¹⁴</td><td>9 × 10¹⁶</td></tr>
+      <tr><td>700 K</td><td>3 × 10¹³</td><td>2 × 10¹⁶</td></tr>
+      <tr><td>600 K</td><td>7 × 10¹¹</td><td>1 × 10¹⁶</td></tr>
+      <tr><td>300 K</td><td>about 10, extrapolated</td><td>2 × 10¹⁴</td></tr>
     </table>
-    <figcaption>My estimate, starting from the published value for the as-grown film (5.6 × 10¹⁴ cm⁻³ at 850 K, activation energy <i>E</i><sub>a</sub> = 1.24 eV). Best case, few compensating donors: p ∝ T<sup>3/4</sup> exp(−<i>E</i><sub>a</sub>/2kT). Worst case, many: p ∝ T<sup>3/2</sup> exp(−<i>E</i><sub>a</sub>/kT). The powers of T come from the valence band’s density of states. Each step up the axis is 10,000 times more holes.</figcaption>
+    <figcaption>Solid lines are measurements from Chikoidze et al., which I read off their graph by eye, so they are approximate. The dashed line is my estimate: it continues the as-grown film from its last point, 2 × 10¹⁰ cm⁻³ near 520 K, with the measured activation energy (<i>E</i><sub>a</sub> = 1.24 eV) and p ∝ T<sup>3/2</sup> exp(−<i>E</i><sub>a</sub>/kT). The 10¹⁶ line is my rough bar for a useful film. Each step up the axis is 10,000 times more holes.</figcaption>
   </figure>
   <p class="prose limits"><strong>What would settle it.</strong> Four checks, all on the same samples: does conductivity rise with oxygen pressure during growth; does EPR or positron annihilation find the vacancies in the p-type films themselves; how much hydrogen and silicon do they contain; and what does a Hall measurement show at room temperature?</p>
-  <p class="prose limits"><strong>Limitations.</strong> The estimate assumes one acceptor level all the way down to room temperature, and it doesn’t cover the annealed films. If their 0.17 eV level is confirmed as a real shallow acceptor, my answer would change.</p>
+  <p class="prose limits"><strong>Limitations.</strong> The estimate assumes one acceptor level all the way down to room temperature. If the annealed film’s 0.17 eV level is confirmed as a real shallow acceptor, my answer moves closer to yes.</p>
   <p class="meta-line">literature review and poster · chemistry senior seminar · fall 2026</p>
   <p class="term-out back"><span aria-hidden="true">← </span><a href="/#projects">All projects</a></p>
 </section>
