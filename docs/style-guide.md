@@ -154,6 +154,9 @@ One histogram per support on a shared axis, for the molecular dynamics results. 
 - A `.sr-only` table carries the means and standard deviations. The axis (−5° to 16°) is set in the CSS and the SVG `viewBox`; change both together.
 - Charts open with a `.chart-name` in plain words.
 
+### Line plot (`.plot`)
+For a line on a scientific axis, as in the gallium oxide review. The SVG holds only lines (`preserveAspectRatio="none"`, `non-scaling-stroke`); every label is HTML placed with `--x` and `--y` in percent, so text stays readable on phones. Mint is the main line, `--mute` the comparison, a thin `--ink` line a threshold. Lines are labeled at their ends, so there is no legend. A `.sr-only` table carries the numbers.
+
 ### Theme
 Light or dark is chosen in this order:
 1. **A stored choice.** The nav toggle saves `light` or `dark` in `localStorage` under `theme`.
@@ -219,6 +222,7 @@ Everything uses the easing `cubic-bezier(.2,.7,.2,1)` unless noted.
 index.html               home page: hero, projects, where I'm headed, contact
 cv/index.html            CV: education, experience, selected projects, skills, honors, service
 results/<name>/index.html  one page per results write-up (e.g. support-not-curvature)
+reviews/<name>/index.html  one page per literature review, laid out like a results page
 assets/css/site.css      every token and component in this guide
 assets/js/site.js        typing, cursor, card stagger, mouse glow, molecule animation
 assets/js/catalyst.js    the 3D catalyst (home and results pages)

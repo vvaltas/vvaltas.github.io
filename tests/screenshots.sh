@@ -26,13 +26,13 @@ declare -A pref=(
   [light]="user_pref(\"ui.prefersReducedMotion\", 1); $light"
   [light-nojs]="user_pref(\"javascript.enabled\", false); $light"
 )
-declare -A pages=([home]=/ [cv]=/cv/ [results]=/results/support-not-curvature/ [404]=/404.html)
+declare -A pages=([home]=/ [cv]=/cv/ [results]=/results/support-not-curvature/ [review]=/reviews/gallium-oxide/ [404]=/404.html)
 shift
 if [ $# -gt 0 ]; then modes=("$@"); else modes=(done nojs light light-nojs); fi
 
 for mode in "${modes[@]}"; do
   [ -n "${pref[$mode]:-}" ] || { echo "unknown mode $mode"; exit 1; }
-  for name in home cv results 404; do
+  for name in home cv results review 404; do
     for width in 360 375 390 768 1280; do
       prof=$(mktemp -d -p "$profiles")
       echo "${pref[$mode]}" > "$prof/user.js"

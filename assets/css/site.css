@@ -82,7 +82,7 @@ body::after{--g:var(--grid-hot);
 a{color:inherit;text-decoration:none}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0}
 :focus-visible{outline:2px solid var(--mint);outline-offset:3px;border-radius:2px}
-p a,.about a,.entries h3 a,.places a,footer.site a{color:var(--mint);border-bottom:1px solid transparent;transition:border-color .2s}
+p a,.about a,.entries h3 a,.places a,.findings a,footer.site a{color:var(--mint);border-bottom:1px solid transparent;transition:border-color .2s}
 
 /* ---------- nav ---------- */
 nav.site{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.75rem 0;border-bottom:1px solid var(--line);font:400 .875rem var(--mono);color:var(--mute)}
@@ -223,6 +223,18 @@ section.page-head{border-top:0;padding-top:4rem}
 .md .mean{position:absolute;top:0;bottom:0;left:calc((var(--t) + 5) / 21 * 100%);width:2px;margin-left:-1px;background:var(--ink);box-shadow:0 0 0 1px var(--bg)}
 .md .ticks span,.md .ticks span:last-child{left:calc((var(--t) + 5) / 21 * 100%);transform:translateX(-50%)}
 .md .ticks span:first-child{transform:none}
+/* Line plot (the gallium oxide review): SVG lines, HTML labels, so text keeps its size on phones. --x, --y in percent. */
+.plot{position:relative;height:18rem;margin:1.25rem 10.5rem 2.5rem 2.75rem;border-left:1px solid var(--line);border-bottom:1px solid var(--line);font:400 .8rem/1.3 var(--mono);color:var(--mute)}
+.plot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none}
+.plot path{stroke-width:2;vector-effect:non-scaling-stroke;stroke:var(--mint)}
+.plot .worst{stroke:var(--mute)}
+.plot .need{stroke:var(--ink);stroke-width:1}
+.plot span{position:absolute;top:calc(var(--y) * 1%);left:calc(var(--x) * 1%)}
+.plot .dot{width:10px;height:10px;margin:-5px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 2px var(--bg)}
+.plot .tag-in{left:.7rem;transform:translateY(-105%);white-space:nowrap}
+.plot .y{left:auto;right:calc(100% + .5rem);transform:translateY(-50%)}
+.plot .x{top:calc(100% + .75rem);transform:translateX(-50%);white-space:nowrap}
+.plot .end{left:calc(100% + .6rem);width:9.75rem;transform:translateY(-50%);color:var(--soft)}
 .meta-line{margin-top:1.5rem;font:400 .8rem/1.5 var(--mono);color:var(--mute)}
 .results .lede+.prose{margin-top:1.25rem}
 .limits strong{color:var(--ink);font-weight:600}
@@ -266,7 +278,7 @@ button.primary{font:500 .95rem var(--mono);color:var(--bg);background:var(--mint
   .rows summary:hover h3{color:var(--mint)}
   .views button:hover{color:var(--ink);border-color:var(--mint)}
   .ticks span:hover{color:var(--ink)}
-  p a:hover,.about a:hover,.entries h3 a:hover,.places a:hover,footer.site a:hover{border-color:var(--mint)}
+  p a:hover,.about a:hover,.entries h3 a:hover,.places a:hover,.findings a:hover,footer.site a:hover{border-color:var(--mint)}
   button.primary:hover{filter:brightness(1.08)}
   .md rect:hover{fill:var(--ink)}
   .chart .row:hover .bar{filter:brightness(1.2)}
@@ -305,6 +317,8 @@ button.primary{font:500 .95rem var(--mono);color:var(--bg);background:var(--mint
   .card{padding:1.25rem}
   .entries li{grid-template-columns:1fr;gap:.1rem}
   .skills{grid-template-columns:1fr}
+  .plot{margin-right:6.25rem}
+  .plot .end{width:5.6rem}
   .chart .row{grid-template-columns:5.75rem 1fr 2.75rem;gap:.5rem}
 }
 @media (max-width:23rem){

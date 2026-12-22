@@ -73,6 +73,13 @@ PROBES = {
         "document.documentElement.scrollWidth<=innerWidth ? '' : `page is ${document.documentElement.scrollWidth}px wide`"),
     "no-hscroll-results-360": ("/results/support-not-curvature/", "", 360, FAST, None,
         "document.documentElement.scrollWidth<=innerWidth ? '' : `page is ${document.documentElement.scrollWidth}px wide`"),
+    "no-hscroll-review-360": ("/reviews/gallium-oxide/", "", 360, FAST, None,
+        "document.documentElement.scrollWidth<=innerWidth ? '' : `page is ${document.documentElement.scrollWidth}px wide`"),
+    # The plot's labels stay on the page and clear of each other.
+    "review-plot-360": ("/reviews/gallium-oxide/", "", 360, FAST, None,
+        "(()=>{const b=$$('.plot .end,.plot .tag-in,.plot .x,.plot .y').map(e=>e.getBoundingClientRect());"
+        "if(b.some(r=>r.left<0||r.right>innerWidth))return 'a label leaves the page';"
+        "for(let i=0;i<b.length;i++)for(let j=0;j<i;j++)if(b[i].left<b[j].right&&b[j].left<b[i].right&&b[i].top<b[j].bottom&&b[j].top<b[i].bottom)return `labels ${j} and ${i} overlap`;return ''})()"),
     # The first frame, before site.js runs: the cursor already sits right after the prompt.
     "cursor-first-frame": ("/", "", 1280, FROZEN, "stall-js",
         "document.documentElement.classList.contains('js') && ($('#projects .cursor').getBoundingClientRect().left - $('#projects .ps').getBoundingClientRect().right) < 20 ? '' : 'gap between prompt and cursor before site.js runs'"),
@@ -197,7 +204,7 @@ PROBES.update({
     "catalyst-blocked-results": (RESULTS, "", 1280, FAST, "block-catalyst",
         "$('.catalyst').getBoundingClientRect().height===0&&$$('.chart .row').every(visible) ? '' : 'empty space held without catalyst.js'"),
     "rows-open": ("/", "", 390, FAST, None,
-        "(()=>{const ds=$$('.rows details');if(ds.length!==4||ds.some(d=>d.open))return 'rows missing or open';"
+        "(()=>{const ds=$$('.rows details');if(ds.length!==5||ds.some(d=>d.open))return 'rows missing or open';"
         "for(const d of ds){const s=d.querySelector('summary');s.focus();if(document.activeElement!==s)return 'row not focusable';s.click();"
         "if(!d.open||!d.querySelector('.more p').getBoundingClientRect().height)return 'row did not open'}"
         "return document.documentElement.scrollWidth<=innerWidth ? '' : 'open rows widen the page'})()"),
@@ -221,6 +228,7 @@ for w in (360, 375, 384, 390, 414, 768):
         "return l.right<=n.right+0.5 && h.right<items[0].left ? '' : `nav ends at ${l.right.toFixed(1)} past its edge ${n.right.toFixed(1)}`})()")
     PROBES[f"nav-fit-404-{w}"] = ("/404.html", "", w, "", None, PROBES[f"nav-fit-{w}"][5])
     PROBES[f"nav-fit-cv-{w}"] = ("/cv/", "", w, "", None, PROBES[f"nav-fit-{w}"][5])
+    PROBES[f"nav-fit-review-{w}"] = ("/reviews/gallium-oxide/", "", w, "", None, PROBES[f"nav-fit-{w}"][5])
     PROBES[f"nav-fit-results-{w}"] = ("/results/support-not-curvature/", "", w, "", None, PROBES[f"nav-fit-{w}"][5])
 
 SLOW_MS = 1400

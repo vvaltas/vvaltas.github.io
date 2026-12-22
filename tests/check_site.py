@@ -440,7 +440,8 @@ def test_cards():
 
 PAGES = {"https://valtas.dev/": "index.html",
          "https://valtas.dev/cv/": "cv/index.html",
-         "https://valtas.dev/results/support-not-curvature/": "results/support-not-curvature/index.html"}
+         "https://valtas.dev/results/support-not-curvature/": "results/support-not-curvature/index.html",
+         "https://valtas.dev/reviews/gallium-oxide/": "reviews/gallium-oxide/index.html"}
 
 
 def ids_of(rel):
@@ -773,7 +774,8 @@ def nav_links(path):
 def test_nav_same_everywhere():
     """Every page, including the tool template, shows the home page's nav links."""
     home = nav_links(ROOT / "index.html")
-    for rel in ("404.html", "tools/_template/index.html", "cv/index.html", "results/support-not-curvature/index.html"):
+    for rel in ("404.html", "tools/_template/index.html", "cv/index.html", "results/support-not-curvature/index.html",
+                "reviews/gallium-oxide/index.html"):
         assert nav_links(ROOT / rel) == home, f"{rel} nav {nav_links(ROOT / rel)} differs from home {home}"
 
 
@@ -822,6 +824,29 @@ def test_catalyst_pages():
         tag = re.search(r'<script src="/assets/js/catalyst.js"[^>]*>', text)
         assert bool(tag) == ("data-catalyst" in text), f"{p.relative_to(ROOT)}: catalyst.js and [data-catalyst] go together"
         assert not tag or ("defer" in tag.group() and "no-catalyst" in tag.group()), f"{p.relative_to(ROOT)}: needs defer and onerror"
+
+
+# ---------------- gallium oxide review ----------------
+
+def test_review_estimate():
+    """The table and labels on the review page match the formulas in its caption."""
+    from math import exp, log10
+    text = (ROOT / "reviews/gallium-oxide/index.html").read_text(encoding="utf-8")
+    sup = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹", "0123456789")
+
+    def holes(t, div, power):
+        return 5.6e14 * (t / 850) ** power * exp(-1.24 / (div * 8.617e-5) * (1 / t - 1 / 850))
+
+    def value(cell):
+        m = re.fullmatch(r"([\d.]+) × 10([⁰¹²³⁴⁵⁶⁷⁸⁹]+)", cell)
+        return float(m[1]) * 10 ** int(m[2].translate(sup)) if m else float(cell.removeprefix("about "))
+
+    rows = re.findall(r"<tr><td>(\d+) K</td><td>([^<]+)</td><td>([^<]+)</td></tr>", text)
+    assert [r[0] for r in rows] == ["850", "700", "500", "300"], "estimate table rows missing"
+    for t, best, worst in rows:
+        for cell, args in ((best, (2, .75)), (worst, (1, 1.5))):
+            assert abs(log10(value(cell) / holes(int(t), *args))) < .02, f"{t} K: {cell} doesn't match the formula"
+    assert 1.8e8 < 1e16 / holes(300, 2, .75) < 2.2e8 and "200 million times" in text, "the 200-million claim is off"
 
 
 # ---------------- light and dark themes ----------------
