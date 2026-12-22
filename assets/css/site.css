@@ -117,7 +117,7 @@ svg.mol{width:100%;max-width:21rem;height:auto;margin:auto;display:block;color:v
 /* ---------- 3D catalyst: catalyst.js builds everything but the SVG ---------- */
 .catalyst{min-width:0}
 /* Room for the controls before the script adds them, so nothing jumps. */
-.theme-js:not(.no-catalyst) .catalyst{min-height:37rem}
+.theme-js:not(.no-catalyst) .catalyst{min-height:40rem}
 .stage{position:relative;height:22rem;display:grid;place-items:center}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y}
 .stage canvas:active{cursor:grabbing}
@@ -138,8 +138,10 @@ svg.mol{width:100%;max-width:21rem;height:auto;margin:auto;display:block;color:v
 .ticks span:first-child{left:0;transform:none}
 .ticks span:last-child{left:auto;right:0;transform:none}
 .ticks .on{color:var(--mint)}
-.readout{margin-top:.8rem}
-.readout strong{font:500 1.375rem var(--mono);color:var(--ink);margin-left:.3rem}
+.readouts{display:flex;gap:.2rem 1.5rem;margin-top:.8rem}
+.readout{flex:1}
+.readout strong{display:block;font:500 1.375rem/1.3 var(--mono);color:var(--ink)}
+.note{margin-top:.4rem}
 .fine{margin-top:.6rem;font-size:.85rem;line-height:1.5;color:var(--mute)}
 .catalyst.wide{display:grid;grid-template-columns:1.25fr 1fr;gap:3rem;align-items:center;margin:1.5rem 0 2.5rem}
 .theme-js:not(.no-catalyst) .catalyst.wide{min-height:22rem}
@@ -212,6 +214,15 @@ section.page-head{border-top:0;padding-top:4rem}
 .chart .ticks span:first-child{transform:none}
 .chart .ticks span:last-child{transform:translateX(-1.2em)}
 .chart figcaption{margin-top:.9rem;font-size:.85rem;line-height:1.5;color:var(--mute)}
+.chart-name{font-weight:600;color:var(--ink);margin-bottom:.6rem}
+.chart+.chart{margin-top:3rem}
+/* Molecular dynamics: one histogram per support on a shared axis, -5 to 16 degrees. */
+.md .row{padding:.35rem 0}
+.md .track{height:3.25rem;border-bottom:1px solid var(--line);background:linear-gradient(var(--line),var(--line)) calc(5 / 21 * 100%) 0/1px 100% no-repeat}
+.md svg{display:block;width:100%;height:100%;fill:var(--mint)}
+.md .mean{position:absolute;top:0;bottom:0;left:calc((var(--t) + 5) / 21 * 100%);width:2px;margin-left:-1px;background:var(--ink);box-shadow:0 0 0 1px var(--bg)}
+.md .ticks span,.md .ticks span:last-child{left:calc((var(--t) + 5) / 21 * 100%);transform:translateX(-50%)}
+.md .ticks span:first-child{transform:none}
 .meta-line{margin-top:1.5rem;font:400 .8rem/1.5 var(--mono);color:var(--mute)}
 .results .lede+.prose{margin-top:1.25rem}
 .limits strong{color:var(--ink);font-weight:600}
@@ -257,6 +268,7 @@ button.primary{font:500 .95rem var(--mono);color:var(--bg);background:var(--mint
   .ticks span:hover{color:var(--ink)}
   p a:hover,.about a:hover,.entries h3 a:hover,.places a:hover,footer.site a:hover{border-color:var(--mint)}
   button.primary:hover{filter:brightness(1.08)}
+  .md rect:hover{fill:var(--ink)}
   .chart .row:hover .bar{filter:brightness(1.2)}
 }
 
@@ -277,7 +289,7 @@ button.primary{font:500 .95rem var(--mono);color:var(--bg);background:var(--mint
   header.hero{grid-template-columns:1fr;gap:2.5rem;padding:3rem 0}
   svg.mol{max-width:17rem}
   .stage{height:20rem}
-  .theme-js:not(.no-catalyst) .catalyst.wide{min-height:37rem}
+  .theme-js:not(.no-catalyst) .catalyst.wide{min-height:40rem}
   .catalyst.wide{grid-template-columns:minmax(0,1fr);gap:0}
   .prompt .who{display:none}
   h2.title{font-size:1.5rem}
@@ -334,5 +346,5 @@ button.primary{font:500 .95rem var(--mono);color:var(--bg);background:var(--mint
   .catalyst.wide{margin:0}
   .catalyst.live svg.mol{opacity:1}
   .card{box-shadow:none}
-  .chart .track,.chart .bar,button.primary{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .chart .track,.chart .bar,.md .mean,button.primary{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }

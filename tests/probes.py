@@ -165,9 +165,14 @@ PROBES.update({
     # Every stop draws a different picture, shows its own energy and lights its own bar.
     "catalyst-stops": (RESULTS, "", 1280, CALM_RAF, "calm",
         "(()=>{" + PIC + "const seen=new Set(),want=['+0.29 eV','+0.12 eV','+0.12 eV','+0.12 eV','+0.08 eV'];"
-        "for(let i=0;i<5;i++){set(i);seen.add(pic());const v=$('.readout strong').textContent,on=$$('.chart .row.on').map(r=>r.dataset.stop).join();"
+        "for(let i=0;i<5;i++){set(i);seen.add(pic());const v=$('.readout strong').textContent,on=$$('.chart:not(.md) .row.on').map(r=>r.dataset.stop).join();"
         "if(v!==want[i]||on!==String(i)||!$('.panel input').getAttribute('aria-valuetext').includes(v))return `stop ${i}: ${v}, bars ${on}`}"
         "return seen.size===5 ? '' : `only ${seen.size} different pictures`})()"),
+    # The molecular dynamics chart follows the slider too; there was no (8,8) run, so nothing lights up and no angle shows.
+    "catalyst-md": (RESULTS, "", 1280, CALM_RAF, "calm",
+        "(()=>{" + PIC + "const want=['about 0°','0.8°','3.7°','not run','6.1°'],rows=['','1','2','','4'];"
+        "for(let i=0;i<5;i++){set(i);const v=$$('.readout strong')[1].textContent,on=$$('.md .row.on').map(r=>r.dataset.stop).join();"
+        "if(v!==want[i]||on!==rows[i])return `stop ${i}: ${v}, rows ${on}`}return ''})()"),
     "catalyst-views": ("/", "", 1280, CALM_RAF, "calm",
         "(()=>{" + PIC + "set(1);const seen=new Set([pic()]);for(const b of $$('.views button').slice(0,2)){b.click();seen.add(pic())}"
         "const n=seen.size;$$('.views button')[2].click();return n===3&&seen.has(pic()) ? '' : `${n} views, or angled did not return`})()"),
@@ -188,7 +193,7 @@ PROBES.update({
         "return $('.catalyst').classList.contains('live') ? '' : 'slider did not hand over'})()"),
     # If catalyst.js fails, the SVG stays, there are no controls and no space is held.
     "catalyst-blocked": ("/", "", 1280, FAST, "block-catalyst",
-        "!$('.panel')&&visible($('svg.mol'))&&getComputedStyle($('.catalyst')).minHeight!=='592px' ? '' : 'broken without catalyst.js'"),
+        "!$('.panel')&&visible($('svg.mol'))&&getComputedStyle($('.catalyst')).minHeight!=='640px' ? '' : 'broken without catalyst.js'"),
     "catalyst-blocked-results": (RESULTS, "", 1280, FAST, "block-catalyst",
         "$('.catalyst').getBoundingClientRect().height===0&&$$('.chart .row').every(visible) ? '' : 'empty space held without catalyst.js'"),
     "rows-open": ("/", "", 390, FAST, None,

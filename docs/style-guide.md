@@ -118,6 +118,7 @@ The projects below the two featured cards, set like an `ls -l` listing. Each is 
 `assets/js/catalyst.js` fills the element with a canvas, a slider, view buttons and a readout. A page that uses it loads the script with `defer` and an `onerror` that adds `html.no-catalyst`. `data-more` adds a link to the write-up; `.wide` puts the controls beside the picture.
 - **What it shows:** cobalt phthalocyanine 3.35 Å above a carbon sheet 25.56 Å wide, which closes exactly at (6,6). Geometry is generated, idealized and labeled so. Bonds are plain sticks and hydrogens are left out. Nitrate is never drawn.
 - **Five stops only,** one per computed support, with the energies in the results page's table (`test_catalyst` compares them). Never show an in-between energy.
+- **The bend:** the molecule's arms tilt by the mean dome angle from molecular dynamics, drawn 4× larger (`EXAGGERATE`), and the panel says so. The readout always shows the true angle. The (8,8) tube had no such run: it reads "not run", and its drawn bend is labeled a guess.
 - **Drawing:** Canvas 2D, sorted by depth. The molecule is `--mint`, carbon is `--mute` and fades with distance, and each line has a `--bg` edge so nearer bonds pass in front. Colors come from the tokens and follow the theme.
 - **Controls:** drag to turn (vertical swipes still scroll on touch), `top`, `side` and `angled` buttons for people who can't drag, and a native range input with an `aria-valuetext`. On the results page the matching bar's label turns mint.
 - **Motion:** changes take 550ms, or none with reduced motion. It never spins by itself and draws only when something changes.
@@ -146,6 +147,12 @@ A horizontal bar chart built from HTML, not SVG, so its labels stay readable on 
 - Gridlines are 1px `--line` at each tick, and tick labels sit under the track.
 - The bars are `aria-hidden`. A `.sr-only` `<table>` with a caption carries the same numbers for screen readers. Each row's `title` gives a native hover tooltip.
 - A `figcaption` (sans 0.85rem `--mute`) states the method and what the reader should and shouldn't take from the numbers.
+
+### Distribution chart (`.chart.md`)
+One histogram per support on a shared axis, for the molecular dynamics results. Same rows, labels and `figcaption` as the results chart.
+- Bars are shares of real simulation frames in 1° bins, as inline SVG with a `<title>` tooltip each; never draw a smoothed or made-up curve. An `--ink` line marks the mean, and the row's value repeats it.
+- A `.sr-only` table carries the means and standard deviations. The axis (−5° to 16°) is set in the CSS and the SVG `viewBox`; change both together.
+- Charts open with a `.chart-name` in plain words.
 
 ### Theme
 Light or dark is chosen in this order:

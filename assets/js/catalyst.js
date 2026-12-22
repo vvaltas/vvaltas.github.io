@@ -7,21 +7,24 @@
   const CELLS = 6;           // unit cells around the sheet: 3 × 6 × 1.42 Å, so it closes exactly at (6,6)
   const ROWS = 8;            // unit cells along the tube axis
   const GAP = 3.35;          // height of the molecule above the carbon, Å
+  const EXAGGERATE = 4;      // the molecule's bend is drawn this many times larger than in the simulations
   const SVG_UNITS = 34;      // units per Å in the home page's SVG drawing
   const WIDTH = 3 * CC * CELLS;
   const radius = n => 3 * n * CC / (2 * Math.PI);  // armchair (n,n) tube
 
+  // dome: the molecule's mean bend toward the carbon in molecular dynamics, degrees. (8,8) had no such run, so its
+  // picture uses drawnDome, halfway between its neighbors, and the readout says so.
   // sheet: how visible the carbon is. bend: 1/radius. span: Å across the stage. mid: height of the view's center.
   const STOPS = [
-    { name: 'no support', tick: 'none', dg: 0.29, sheet: 0, bend: 0, span: 19, mid: 0,
+    { name: 'no support', tick: 'none', dg: 0.29, dome: 0, bendText: 'about 0°', sheet: 0, bend: 0, span: 19, mid: 0,
       note: 'Without carbon, nitrate binds least easily.' },
-    { name: 'graphene', tick: 'graphene', dg: 0.12, sheet: 1, bend: 0, span: 30, mid: -1.7,
+    { name: 'graphene', tick: 'graphene', dg: 0.12, dome: 0.8, sheet: 1, bend: 0, span: 30, mid: -1.7,
       note: 'A flat carbon sheet makes binding easier.' },
-    { name: '(12,12) nanotube', tick: '12,12', dg: 0.12, sheet: 1, bend: 1 / radius(12), span: 31, mid: -4,
+    { name: '(12,12) nanotube', tick: '12,12', dg: 0.12, dome: 3.7, sheet: 1, bend: 1 / radius(12), span: 31, mid: -4,
       note: 'Rolling the sheet into a tube changes almost nothing.' },
-    { name: '(8,8) nanotube', tick: '8,8', dg: 0.12, sheet: 1, bend: 1 / radius(8), span: 31, mid: -5.5,
-      note: 'A tighter tube still makes almost no difference.' },
-    { name: '(6,6) nanotube', tick: '6,6', dg: 0.08, sheet: 1, bend: 1 / radius(6), span: 29, mid: -5.5,
+    { name: '(8,8) nanotube', tick: '8,8', dg: 0.12, drawnDome: 4.9, bendText: 'not run', sheet: 1, bend: 1 / radius(8), span: 31, mid: -5.5,
+      note: 'Still almost no difference. The bend shown is a guess.' },
+    { name: '(6,6) nanotube', tick: '6,6', dg: 0.08, dome: 6.1, sheet: 1, bend: 1 / radius(6), span: 29, mid: -5.5,
       note: 'A small shift, at or below what this model can resolve.' },
   ];
 
@@ -35,12 +38,21 @@
     for (let q = 0; q < 4; q++) {
       const a = Math.PI / 4 + q * Math.PI / 2, c = Math.cos(a), s = Math.sin(a), at = i => 1 + q * 10 + i;
       for (const [x, y, el = 'C'] of quarter)
-        atoms.push({ x: (x * c - y * s) / SVG_UNITS, y: (x * s + y * c) / SVG_UNITS, z: 0, el });
+        // out: distance along this quarter's arm beyond its inner N, the hinge the arm bends at. ax, ay: the arm's direction.
+        atoms.push({ x: (x * c - y * s) / SVG_UNITS, y: (x * s + y * c) / SVG_UNITS, z: 0, el,
+          out: (x - 65.3) / SVG_UNITS, ax: c, ay: s, arm: x !== 81.3 });
       coord.push([0, at(0)]);
       for (const [i, j] of inner) bonds.push([at(i), at(j)]);
       bonds.push([at(2), 1 + ((q + 1) % 4) * 10 + 9]);  // to the next quarter's bridging N
     }
     return { atoms, coord, bonds };
+  }
+
+  // Tilt the four arms down toward the carbon by `angle` (radians) without stretching them. The bridging N follow.
+  function dome(p, angle) {
+    if (!p.out || !angle) return p;  // Co and the inner N stay put
+    const slide = p.arm ? p.out * (Math.cos(angle) - 1) : 0;
+    return { x: p.x + p.ax * slide, y: p.y + p.ay * slide, z: -p.out * Math.sin(angle), el: p.el };
   }
 
   // Flat graphene, armchair direction along x (around the tube) and zigzag along y (the tube axis).
@@ -66,7 +78,7 @@
     : { x: Math.sin(p.x * bend) / bend, y: p.y, z: (Math.cos(p.x * bend) - 1) / bend - GAP };
 
   if (typeof document === 'undefined') {  // node, for the checks
-    module.exports = { STOPS, molecule, sheet, roll, radius };
+    module.exports = { STOPS, EXAGGERATE, molecule, dome, sheet, roll, radius };
     return;
   }
 
@@ -75,6 +87,7 @@
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const root = document.documentElement;
   const mol = molecule(), carbon = sheet();
+  const bent = s => s.bendText || `${s.dome.toFixed(1)}°`;
   const energy = s => `+${s.dg.toFixed(2)} eV`;
   const make = (tag, cls, text) => {
     const e = document.createElement(tag);
@@ -105,10 +118,14 @@
       t.addEventListener('click', () => { slider.value = i; choose(i); });
       ticks.append(t);
     });
-    const readout = make('p', 'readout'), value = make('strong');
-    readout.append('nitrate binding ', value);
+    const readouts = make('div', 'readouts'), value = make('strong'), bendValue = make('strong');
+    for (const [text, v] of [['nitrate binding ', value], ['molecule’s bend ', bendValue]]) {
+      const p = make('p', 'readout', text);
+      p.append(v);
+      readouts.append(p);
+    }
     const note = make('p', 'note');
-    const foot = make('p', 'fine', 'Lower means nitrate binds more easily. Idealized geometry, for illustration; the wider tubes are shown cut open.');
+    const foot = make('p', 'fine', `Lower energy means easier binding. The bend comes from molecular dynamics and is drawn ${EXAGGERATE}× larger. Idealized geometry; wider tubes are cut open.`);
     if (box.dataset.more) {
       const a = make('a', '', 'How I got these numbers');
       a.href = box.dataset.more;
@@ -116,16 +133,16 @@
     }
     const bar = make('div', 'bar-top');
     bar.append(label, views);
-    panel.append(bar, slider, ticks, readout, note, foot);
+    panel.append(bar, slider, ticks, readouts, note, foot);
     box.append(stage, panel);
 
     const ctx = canvas.getContext('2d');
     const rows = [...document.querySelectorAll('.chart [data-stop]')];
     let colors, size = { w: 0, h: 0 }, frame = 0, live = false, tween = null;
     // Everything the picture depends on. Before the handover: the SVG's own view, from straight above, no carbon.
-    let view = { ...TOP, sheet: 0, bend: 0, span: 480 / SVG_UNITS, mid: 0 };
+    let view = { ...TOP, sheet: 0, bend: 0, dome: 0, span: 480 / SVG_UNITS, mid: 0 };
 
-    const shape = i => { const { sheet, bend, span, mid } = STOPS[i]; return { sheet, bend, span, mid }; };
+    const shape = i => { const { sheet, bend, span, mid, dome, drawnDome = dome } = STOPS[i]; return { sheet, bend, span, mid, dome: drawnDome }; };
 
     function readColors() {
       const cs = getComputedStyle(root), get = n => cs.getPropertyValue(n).trim();
@@ -172,7 +189,7 @@
         const closed = (view.bend * radius(6) - .97) / .03;  // edges join only once they meet
         if (closed > 0) for (const [i, j] of carbon.seam) link(c[i], c[j], 'carbon', view.sheet * closed);
       }
-      const m = mol.atoms.map(project);
+      const m = mol.atoms.map(p => project(dome(p, view.dome * EXAGGERATE * Math.PI / 180)));
       for (const [i, j] of mol.coord) link(m[i], m[j], 'coord');
       for (const [i, j] of mol.bonds) link(m[i], m[j], 'bond');
       for (const a of m) if (a.el !== 'C') items.push({ a, kind: a.el, d: a.d + .9 });
@@ -222,8 +239,9 @@
 
     function describe(i) {
       const s = STOPS[i];
-      slider.setAttribute('aria-valuetext', `${s.name}, nitrate binding ${energy(s)}`);
+      slider.setAttribute('aria-valuetext', `${s.name}, nitrate binding ${energy(s)}, molecule’s bend ${bent(s)}`);
       value.textContent = energy(s);
+      bendValue.textContent = bent(s);
       note.textContent = s.note;
       [...ticks.children].forEach((t, j) => t.classList.toggle('on', i === j));
       for (const r of rows) r.classList.toggle('on', Number(r.dataset.stop) === i);

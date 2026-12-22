@@ -787,11 +787,14 @@ def test_catalyst():
         return
     code = """
 const c = require(process.argv[1]), m = c.molecule(), s = c.sheet();
+const D = m.atoms.map(p => c.dome(p, Math.PI / 9)), arm = B => B.filter(([i, j]) => m.atoms[i].arm && m.atoms[j].arm);
 const len = (P, B) => B.map(([i, j]) => Math.hypot(P[i].x - P[j].x, P[i].y - P[j].y, (P[i].z || 0) - (P[j].z || 0)));
 const tube = s.atoms.map(p => c.roll(p, 1 / c.radius(6))), els = {}, degree = s.atoms.map(() => 0);
 for (const a of m.atoms) els[a.el] = (els[a.el] || 0) + 1;
 for (const b of s.bonds) for (const i of b) degree[i]++;
-console.log(JSON.stringify({ stops: c.STOPS, els, bonds: m.bonds.length, coord: len(m.atoms, m.coord), mol: len(m.atoms, m.bonds),
+const l0 = len(m.atoms, arm(m.bonds)), l1 = len(D, arm(m.bonds)), a = D[1], z = D[8];
+console.log(JSON.stringify({ stops: c.STOPS, stretch: Math.max(...l0.map((v, i) => Math.abs(v - l1[i]))),
+  tilt: Math.asin((a.z - z.z) / m.atoms[8].out) * 180 / Math.PI, els, bonds: m.bonds.length, coord: len(m.atoms, m.coord), mol: len(m.atoms, m.bonds),
   flat: len(s.atoms, s.bonds), seam: len(tube, s.seam), dangling: degree.filter(d => d === 1).length }));"""
     r = subprocess.run(["node", "-e", code, str(ROOT / "assets/js/catalyst.js")], capture_output=True, text=True)
     assert r.returncode == 0, r.stderr.strip()
@@ -799,7 +802,12 @@ console.log(JSON.stringify({ stops: c.STOPS, els, bonds: m.bonds.length, coord: 
     text = (ROOT / "results/support-not-curvature/index.html").read_text(encoding="utf-8")
     table = [float(v) for v in re.findall(r"<td>\+([\d.]+)</td>", text)]
     assert [s["dg"] for s in got["stops"]] == table, f"slider energies differ from the results table {table}"
-    assert re.findall(r'data-stop="(\d)"', text) == list("01234"), "each chart row needs its slider stop"
+    assert re.findall(r'data-stop="(\d)"', text) == list("01234") + list("124"), "each chart row needs its slider stop"
+    md = [float(v) for v in re.findall(r"<td>([\d.]+)</td><td>[\d.]+</td>", text)]
+    assert [got["stops"][i]["dome"] for i in (1, 2, 4)] == md, f"the model's bends differ from the MD table {md}"
+    assert re.findall(r'<span class="val">([\d.]+)°</span>', text) == [str(v) for v in md], "MD chart labels differ from its table"
+    assert "dome" not in got["stops"][3], "(8,8) had no MD run: never give it a bend value"
+    assert f"{got['tilt']:.3f}" == "20.000" and got["stretch"] < 1e-9, "the arms should tilt by the angle asked for, unstretched"
     assert got["els"] == {"Co": 1, "N": 8, "C": 32} and got["bonds"] == 48, f"not cobalt phthalocyanine: {got['els']}"
     assert all(1.85 < d < 2.0 for d in got["coord"]) and all(1.3 < d < 1.5 for d in got["mol"]), "molecule bond lengths off"
     assert all(abs(d - 1.42) < .001 for d in got["flat"]), "graphene bonds should be 1.42 Å"
