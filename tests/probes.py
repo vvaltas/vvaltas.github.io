@@ -187,6 +187,9 @@ PROBES.update({
         "(()=>{" + PIC + "const c=$('.stage canvas'),a=pic(),ev=(t,x)=>c.dispatchEvent(new PointerEvent(t,{clientX:x,clientY:300,button:0,isPrimary:true}));c.setPointerCapture=()=>{};"
         "ev('pointermove',900);if(pic()!==a)return 'moved without a press';ev('pointerdown',900);ev('pointermove',960);const b=pic();ev('pointerup',960);ev('pointermove',800);"
         "return b!==a&&pic()===b ? '' : 'drag did not turn the model, or kept turning after release'})()"),
+    # A one-finger drag must not also scroll: the browser would cancel the turn part-way.
+    "catalyst-touch": ("/", "", 390, CALM_RAF, "calm",
+        "(()=>{const t=getComputedStyle($('.stage canvas')).touchAction;return t==='pinch-zoom' ? '' : `touch-action is ${t}`})()"),
     "catalyst-calm": ("/", "", 1280, CALM_RAF, "calm",
         "(()=>{const c=$('.stage canvas');return $('.catalyst').classList.contains('live')&&getComputedStyle($('svg.mol')).opacity==='0'&&c.width>0 ? '' : 'no finished 3D view with reduced motion'})()"),
     # The SVG draws itself, then the canvas takes over.
