@@ -486,7 +486,7 @@ def test_results_page():
     # Thesis-overlapping details are blocked by the owner's local pre-push hook, not listed in this public file.
     for stale in ("0.13–0.17", "0.17–0.20", "240 jobs", "CNT("):
         assert stale not in text, f"results page still says {stale!r}"
-    table = re.search(r'<table class="sr-only">(.*?)</table>', text, re.S)
+    table = re.search(r'<div class="sr-only"><table>(.*?)</table></div>', text, re.S)
     assert table and len(re.findall(r"<td>", table.group(1))) == 10, "results page needs the sr-only table with 5 data rows"
 
 
@@ -693,6 +693,9 @@ def test_prompt_headings_have_names():
 def test_sr_only_defined():
     rule = [d for s, d, ctx in css_rules() if s == ".sr-only"]
     assert rule and "position:absolute" in rule[0] and "clip" in rule[0], ".sr-only must visually hide but keep text readable"
+    # A table ignores width:1px and grows to fit its text, which made pages wider than a phone. Wrap it in a div instead.
+    for p in a11y_pages():
+        assert not re.search(r'<table[^>]*\bsr-only\b', p.read_text(encoding="utf-8")), f"{p.relative_to(ROOT)}: put .sr-only on a div around the table"
 
 
 def test_nav_hint_silent():

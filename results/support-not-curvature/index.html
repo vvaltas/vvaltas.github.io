@@ -47,7 +47,7 @@
       <div class="row" data-stop="4" title="(6,6) CNT, the narrowest tube: ΔG = +0.08 eV"><span class="lab">(6,6) CNT</span><span class="track"><span class="bar" style="--v:.08"></span></span><span class="val">+0.08</span></div>
       <div class="row axis"><span></span><span class="ticks"><span style="--t:0">0</span><span style="--t:.1">0.1</span><span style="--t:.2">0.2</span><span style="--t:.3">0.3 eV</span></span><span></span></div>
     </div>
-    <table class="sr-only">
+    <div class="sr-only"><table>
       <caption>Nitrate binding free energy on cobalt phthalocyanine, in eV (lower binds more easily)</caption>
       <tr><th scope="col">Support</th><th scope="col">ΔG (eV)</th></tr>
       <tr><td>none (bare CoPc)</td><td>+0.29</td></tr>
@@ -55,7 +55,7 @@
       <tr><td>(12,12) CNT</td><td>+0.12</td></tr>
       <tr><td>(8,8) CNT</td><td>+0.12</td></tr>
       <tr><td>(6,6) CNT</td><td>+0.08</td></tr>
-    </table>
+    </table></div>
     <figcaption>Nitrate binding free energy, ΔG<sub>bind</sub> = G(CoPc–NO₃) − G(CoPc) − G(NO₃⁻), from flat graphene to the most curved (6,6) CNT; lower binds more easily. Every value is uphill at the 1 atm standard state used here; a 1 M one would lower them all by about 0.08 eV. TPSSh-D3(BJ)/SMD(water) single points with def2-TZVP on Co and def2-SVP on C, H, N and O, on r²SCAN-3c geometries. The thermal correction is computed for bare CoPc and transferred to the supports. The supports are frozen patches cut from periodic Quantum ESPRESSO relaxations. The trend is the result, not the absolute values.</figcaption>
   </figure>
   <p class="prose detail">Cobalt phthalocyanine (CoPc) on carbon nanotubes reduces nitrate to ammonia (<a href="https://doi.org/10.1021/acscatal.3c05540">Harmon et al., <cite>ACS Catal.</cite> 2024</a>), and nanotube curvature is known to strain CoPc and change its CO₂-reduction chemistry (<a href="https://doi.org/10.1038/s41929-023-01005-3">Su et al., <cite>Nat. Catal.</cite> 2023</a>). For my Computational Materials Physics course project, which I did on my own, I asked whether curving the support also changes how strongly reduced CoPc binds nitrate, the first step of the reaction, and whether any change comes from the molecule’s shape or from its electrons. I compared flat graphene with armchair (metallic) nanotubes of decreasing diameter: (12,12), 1.63 nm; (8,8), 1.09 nm; and (6,6), 0.81 nm.</p>
@@ -73,13 +73,13 @@
       <div class="row" data-stop="4"><span class="lab">(6,6) CNT</span><span class="track"><svg viewBox="0 0 21 100" preserveAspectRatio="none"><rect x="4.05" y="94.8" width=".9" height="5.2"><title>−1° to 0°: 1% of frames</title></rect><rect x="5.05" y="64.7" width=".9" height="35.3"><title>0° to 1°: 8% of frames</title></rect><rect x="6.05" y="73.0" width=".9" height="27.0"><title>1° to 2°: 6% of frames</title></rect><rect x="7.05" y="82.3" width=".9" height="17.7"><title>2° to 3°: 4% of frames</title></rect><rect x="8.05" y="46.0" width=".9" height="54.0"><title>3° to 4°: 13% of frames</title></rect><rect x="9.05" y="56.4" width=".9" height="43.6"><title>4° to 5°: 10% of frames</title></rect><rect x="10.05" y="62.6" width=".9" height="37.4"><title>5° to 6°: 9% of frames</title></rect><rect x="11.05" y="55.3" width=".9" height="44.7"><title>6° to 7°: 11% of frames</title></rect><rect x="12.05" y="63.6" width=".9" height="36.4"><title>7° to 8°: 9% of frames</title></rect><rect x="13.05" y="78.2" width=".9" height="21.8"><title>8° to 9°: 5% of frames</title></rect><rect x="14.05" y="78.2" width=".9" height="21.8"><title>9° to 10°: 5% of frames</title></rect><rect x="15.05" y="86.5" width=".9" height="13.5"><title>10° to 11°: 3% of frames</title></rect><rect x="16.05" y="69.9" width=".9" height="30.1"><title>11° to 12°: 7% of frames</title></rect><rect x="17.05" y="94.8" width=".9" height="5.2"><title>12° to 13°: 1% of frames</title></rect><rect x="18.05" y="94.8" width=".9" height="5.2"><title>13° to 14°: 1% of frames</title></rect><rect x="19.05" y="91.7" width=".9" height="8.3"><title>14° to 15°: 2% of frames</title></rect><rect x="20.05" y="90.6" width=".9" height="9.4"><title>15° to 16°: 2% of frames</title></rect></svg><span class="mean" style="--t:6.1"></span></span><span class="val">6.1°</span></div>
       <div class="row axis"><span></span><span class="ticks"><span style="--t:-5">−5°</span><span style="--t:0">0</span><span style="--t:5">5</span><span style="--t:10">10</span><span style="--t:15">15°</span></span><span></span></div>
     </div>
-    <table class="sr-only">
+    <div class="sr-only"><table>
       <caption>Bend of cobalt phthalocyanine toward the support in molecular dynamics, in degrees</caption>
       <tr><th scope="col">Support</th><th scope="col">Mean</th><th scope="col">Standard deviation</th></tr>
       <tr><td>graphene</td><td>0.8</td><td>2.2</td></tr>
       <tr><td>(12,12) CNT</td><td>3.7</td><td>2.8</td></tr>
       <tr><td>(6,6) CNT</td><td>6.1</td><td>3.8</td></tr>
-    </table>
+    </table></div>
     <figcaption>Frames taken every 10 fs from the last 4 ps of each 5 ps run, sorted by bend: a taller bar means CoPc spent more time at that angle, and the line marks the mean. Zero is flat. CoPc bends more on both tubes than on graphene. The two tubes are too close to rank: their spreads overlap and each support has only one short run. B97-3c QM/MM at about 305 K, in the gas phase with K⁺ ions. I didn’t run dynamics on the (8,8) CNT. On its own, CoPc flaps both ways and averages close to flat.</figcaption>
   </figure>
   <p class="prose limits"><strong>Limitations.</strong> The supports are finite (~2 nm), frozen, hydrogen-capped patches, and binding to them isn’t converged with patch size. Solvent is implicit (SMD), there is no applied potential, the free-energy correction comes from bare CoPc, and each system has a single 5 ps trajectory. Differences of 0.03–0.04 eV (about 1 kcal/mol) are at or below what this model can reliably resolve, so I read curvature’s effect as “small”, not as a ranking. The total charge is the same with and without the carbon, but because an electron moves onto the carbon, CoPc itself ends up in a different charge state. Part of the support’s effect may come from that.</p>

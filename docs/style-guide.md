@@ -148,7 +148,7 @@ A horizontal bar chart built from HTML, not SVG, so its labels stay readable on 
 - Each `.row` has a label, a `.track` and a value. The bar width comes from `--v` against the axis maximum in the CSS (0.3 for the current chart; change both together).
 - Bars are 14px tall with a 4px rounded end. Mint is the result; `.bar.ref` (`--mute`) is the reference to compare against.
 - Gridlines are 1px `--line` at each tick, and tick labels sit under the track.
-- The bars are `aria-hidden`. A `.sr-only` `<table>` with a caption carries the same numbers for screen readers. Each row's `title` gives a native hover tooltip.
+- The bars are `aria-hidden`. A `<table>` with a caption, inside a `.sr-only` `<div>`, carries the same numbers for screen readers. Never put `.sr-only` on the table itself: tables ignore its 1px width and widen the page on phones. Each row's `title` gives a native hover tooltip.
 - A `figcaption` (sans 0.85rem `--mute`) states the method and what the reader should and shouldn't take from the numbers.
 
 ### Distribution chart (`.chart.md`)
