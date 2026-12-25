@@ -123,7 +123,7 @@ The projects below the three featured cards, set like an `ls -l` listing. Each i
 - **Five stops only,** one per computed support, with the energies in the results page's table (`test_catalyst` compares them). Never show an in-between energy.
 - **The bend:** the molecule's arms tilt by the mean dome angle from molecular dynamics, drawn 4× larger (`EXAGGERATE`), and the panel says so. The readout always shows the true angle. The (8,8) tube had no such run: it reads "not run", and its drawn bend is labeled a guess.
 - **Drawing:** Canvas 2D, sorted by depth. The molecule is `--mint`, carbon is `--mute` and fades with distance, and each line has a `--bg` edge so nearer bonds pass in front. Colors come from the tokens and follow the theme.
-- **Controls:** drag to turn (vertical swipes still scroll on touch), `top`, `side` and `angled` buttons for people who can't drag, and a native range input whose `aria-valuetext` carries the values and the note. The active view button has `aria-pressed` and a mint border until the model is dragged. On tablets the picture and controls sit side by side. On the results page the matching bar's label turns mint.
+- **Controls:** drag to turn (on touch, a one-finger drag that starts on the picture only turns the model; swipes outside it scroll the page, and pinch still zooms), `top`, `side` and `angled` buttons for people who can't drag, and a native range input whose `aria-valuetext` carries the values and the note. The active view button has `aria-pressed` and a mint border until the model is dragged. On tablets the picture and controls sit side by side. On the results page the matching bar's label turns mint.
 - **Motion:** changes take 550ms, or none with reduced motion. It never spins by itself and draws only when something changes.
 - **Space:** the CSS holds the controls' height before the script runs (`catalyst-no-jump` probes). If you change the panel's text, run them.
 - Without the script, home shows the SVG molecule below and the results page shows its chart. Print does the same.
@@ -148,7 +148,7 @@ A horizontal bar chart built from HTML, not SVG, so its labels stay readable on 
 - Each `.row` has a label, a `.track` and a value. The bar width comes from `--v` against the axis maximum in the CSS (0.3 for the current chart; change both together).
 - Bars are 14px tall with a 4px rounded end. Mint is the result; `.bar.ref` (`--mute`) is the reference to compare against.
 - Gridlines are 1px `--line` at each tick, and tick labels sit under the track.
-- The bars are `aria-hidden`. A `.sr-only` `<table>` with a caption carries the same numbers for screen readers. Each row's `title` gives a native hover tooltip.
+- The bars are `aria-hidden`. A `<table>` with a caption, inside a `.sr-only` `<div>`, carries the same numbers for screen readers. Never put `.sr-only` on the table itself: tables ignore its 1px width and widen the page on phones. Each row's `title` gives a native hover tooltip.
 - A `figcaption` (sans 0.85rem `--mute`) states the method and what the reader should and shouldn't take from the numbers.
 
 ### Distribution chart (`.chart.md`)
@@ -178,6 +178,7 @@ How it is built:
   It is a half-filled circle drawn in CSS (JetBrains Mono has no `◐`), `--mute` like the nav links, `--ink` on hover, and it turns half a turn (`--dial`) when the theme changes. `assets/js/theme.js` handles the click and keeps the name saying what a click will do ("Switch to light mode" / "Switch to dark mode", also shown as a tooltip). It uses the shared `:focus-visible` ring.
 - **No dead button.** The toggle is `display: none` unless `html.theme-js` is set. The `theme.js` tag's `onerror` removes that class again.
 - **Print.** Printing always uses the light page: browsers drop backgrounds, so dark-mode text would be pale on white paper. The `@media print` block also hides the toggle, the graph paper and the halo, stops all motion, and keeps the chart's bars on paper (`print-color-adjust: exact`).
+- **CV on paper.** The CV prints as a two-page letter-size document: `.cv` rules in the `@media print` block drop the prompts, nav and footer, and a `.print-only` letterhead adds the name and email. `cv/vasili-valtas-cv.pdf` is that same layout. After any CV edit run `node tests/cv_pdf.js`; `test_cv_pdf` fails if the PDF is out of date. It carries only what the page says, so no phone number.
 - **Browser color.** Two `<meta name="theme-color">` tags, one per `prefers-color-scheme`, each equal to that theme's `--bg`. After an explicit choice, both are set to the chosen theme's `--bg`: by the pre-paint script for a stored choice, and by `theme.js` on a click.
 
 ### Links in prose

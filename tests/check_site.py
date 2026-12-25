@@ -1,4 +1,5 @@
 """Static checks for valtas.dev. Stdlib only. Run: python3 -I tests/check_site.py"""
+import html
 import re
 import subprocess
 import shutil
@@ -295,9 +296,30 @@ def test_print():
     assert any(".chart .bar" in s and "print-color-adjust:exact" in d for s, d in rules), "print must keep the chart bars"
 
 
+def test_cv_pdf():
+    """The CV page links its PDF, and the PDF says everything the page says (rebuild it with: node tests/cv_pdf.js)."""
+    pdf = ROOT / "cv/vasili-valtas-cv.pdf"
+    text = (ROOT / "cv/index.html").read_text(encoding="utf-8")
+    assert 'href="/cv/vasili-valtas-cv.pdf"' in text, "the CV page must link the PDF"
+    assert pdf.read_bytes().startswith(b"%PDF"), "the CV PDF is not a PDF"
+    if not shutil.which("pdftotext"):
+        print("  note: pdftotext not found, test_cv_pdf did not compare the PDF with the page")
+        return
+    squash = lambda s: re.sub(r"\s+", "", s)
+    got = squash(subprocess.run(["pdftotext", "-raw", str(pdf), "-"], capture_output=True, check=True).stdout.decode("utf-8"))
+    main = re.search(r"<main>(.*)</main>", text, re.S).group(1)
+    for tag, body in re.findall(r"<(h2|h3|p|span class=\"when\"|li)\b[^>]*>((?:(?!<(?:h3|p|div)\b).)*?)</(?:h2|h3|p|span|li)>", main, re.S):
+        want = html.unescape(re.sub(r"<[^>]+>", "", body))
+        if "vasili@valtas:" in want or want == "Download as PDF":
+            continue
+        assert squash(want) in got, f"the CV PDF is out of date, it lacks {want[:60]!r}. Run: node tests/cv_pdf.js"
+
+
 HIDES = re.compile(r"(?:^|[;{])(display:none|visibility:hidden|opacity:0|stroke-dashoffset:1)(?=[;}!]|$)")
 # Rules that may hide something without html.js, each for a stated reason. Keyed by (selector, enclosing at-rule).
 HIDING_ALLOWED = {
+    # The CV's name and email at the top of its printed copy; the page itself shows both elsewhere.
+    (".print-only", ""): "only for paper",
     # The "./" hint before a nav link: CSS-generated decoration, shown on hover; the link text itself is never hidden.
     ("nav.site .links a::before", ""): "hover-only decoration",
     # The theme toggle does nothing without theme.js, so it is shown only under html.theme-js (test_toggle_hidden_without_js).
@@ -486,7 +508,7 @@ def test_results_page():
     # Thesis-overlapping details are blocked by the owner's local pre-push hook, not listed in this public file.
     for stale in ("0.13–0.17", "0.17–0.20", "240 jobs", "CNT("):
         assert stale not in text, f"results page still says {stale!r}"
-    table = re.search(r'<table class="sr-only">(.*?)</table>', text, re.S)
+    table = re.search(r'<div class="sr-only"><table>(.*?)</table></div>', text, re.S)
     assert table and len(re.findall(r"<td>", table.group(1))) == 10, "results page needs the sr-only table with 5 data rows"
 
 
@@ -693,6 +715,9 @@ def test_prompt_headings_have_names():
 def test_sr_only_defined():
     rule = [d for s, d, ctx in css_rules() if s == ".sr-only"]
     assert rule and "position:absolute" in rule[0] and "clip" in rule[0], ".sr-only must visually hide but keep text readable"
+    # A table ignores width:1px and grows to fit its text, which made pages wider than a phone. Wrap it in a div instead.
+    for p in a11y_pages():
+        assert not re.search(r'<table[^>]*\bsr-only\b', p.read_text(encoding="utf-8")), f"{p.relative_to(ROOT)}: put .sr-only on a div around the table"
 
 
 def test_nav_hint_silent():
