@@ -113,7 +113,7 @@ Write in sentence case. Prompts and nav are lowercase, like real shell commands.
 - **Static card (`.card.static`):** a card that holds a form or a result rather than pointing somewhere, such as a tool's input card. It looks like a card at rest but has no hover effect: no lift, no glow, no mint border.
 
 ### Project rows (`.rows`)
-The projects below the three featured cards, set like an `ls -l` listing. Each is a native `<details>`: the `summary` holds a mono file name (`aria-hidden`), an `h3`, a one-line `.sum` that says in plain words what the project is, a `.when` date and a mint `+` that becomes `−` when open. The body (`.more`) carries the full text and metadata. It works without JavaScript. On phones the file name sits above the title.
+The projects below the featured cards, set like an `ls -l` listing. Each is a native `<details>`: the `summary` holds a mono file name (`aria-hidden`), an `h3`, a one-line `.sum` that says in plain words what the project is, a `.when` date and a mint `+` that becomes `−` when open. The body (`.more`) carries the full text and metadata. It works without JavaScript. On phones the file name sits above the title.
 
 ### 3D catalyst (`[data-catalyst]`, home and results pages)
 `assets/js/catalyst.js` fills the element with a canvas, a slider, view buttons and a readout. A page that uses it loads the script with `defer` and an `onerror` that adds `html.no-catalyst`. `data-more` adds a link to the write-up; `.wide` puts the controls beside the picture.
