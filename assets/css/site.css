@@ -254,6 +254,8 @@ section.page-head{border-top:0;padding-top:4rem}
 .limits strong{color:var(--ink);font-weight:600}
 .limits{margin-top:1.5rem;font-size:.95rem}
 
+.print-only{display:none}
+.get-pdf{margin-top:1.25rem}
 /* ---------- cv: dated entries and skill chips ---------- */
 .entries{list-style:none;padding:0;display:grid;gap:1.5rem;max-width:50rem}
 .entries li{display:grid;grid-template-columns:9.5rem 1fr;gap:1.5rem}
@@ -397,4 +399,24 @@ button.primary{font:600 .95rem var(--mono);color:var(--bg);background:var(--mint
   .catalyst.live svg.mol{opacity:1}
   .card{box-shadow:none}
   .chart .track,.chart .bar,.md .mean,button.primary{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  /* The CV prints as a two-page document. cv/vasili-valtas-cv.pdf is this layout: see tests/cv_pdf.js. */
+  .print-only{display:block}
+  .cv nav.site,.cv .prompt,.cv h1.title,.cv .get-pdf,.cv footer.site{display:none}
+  .wrap.cv{page:cv;max-width:none;padding:0;font-size:10pt;line-height:1.4}
+  .cv section,.cv section.page-head{padding:0 0 11pt;border:0}
+  .cv .letterhead .name{font-size:22pt;font-weight:700;letter-spacing:-.02em;line-height:1.2;color:var(--ink)}
+  .cv .lede{font-size:10pt;line-height:1.4;max-width:none;margin-top:5pt}
+  .cv h2.title{font-size:12.5pt;margin:0 0 6pt;padding-bottom:2pt;border-bottom:1px solid var(--mute);break-after:avoid}
+  .cv .entries{max-width:none;gap:7pt}
+  .cv .entries li{grid-template-columns:9rem 1fr;gap:10pt;break-inside:avoid}
+  .cv .entries .when{font-size:8pt;line-height:14pt}
+  .cv .entries h3{font-size:10pt;line-height:14pt}
+  .cv .entries p{font-size:9.5pt;line-height:1.4;margin-top:1pt}
+  .cv .skills{grid-template-columns:1fr;gap:5pt;break-inside:avoid}
+  .cv .skill-group{display:grid;grid-template-columns:9rem 1fr;gap:10pt}
+  .cv .skill-group h3{font-size:8pt;line-height:13pt;margin:0}
+  .cv .chips{display:block;font-size:9.5pt}
+  .cv .chips li{display:inline;font:inherit;border:0;padding:0}
+  .cv .chips li:not(:last-child)::after{content:", "}
 }
+@page cv{size:letter;margin:.7in .8in}

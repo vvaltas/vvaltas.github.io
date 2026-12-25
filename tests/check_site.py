@@ -1,4 +1,5 @@
 """Static checks for valtas.dev. Stdlib only. Run: python3 -I tests/check_site.py"""
+import html
 import re
 import subprocess
 import shutil
@@ -295,9 +296,30 @@ def test_print():
     assert any(".chart .bar" in s and "print-color-adjust:exact" in d for s, d in rules), "print must keep the chart bars"
 
 
+def test_cv_pdf():
+    """The CV page links its PDF, and the PDF says everything the page says (rebuild it with: node tests/cv_pdf.js)."""
+    pdf = ROOT / "cv/vasili-valtas-cv.pdf"
+    text = (ROOT / "cv/index.html").read_text(encoding="utf-8")
+    assert 'href="/cv/vasili-valtas-cv.pdf"' in text, "the CV page must link the PDF"
+    assert pdf.read_bytes().startswith(b"%PDF"), "the CV PDF is not a PDF"
+    if not shutil.which("pdftotext"):
+        print("  note: pdftotext not found, test_cv_pdf did not compare the PDF with the page")
+        return
+    squash = lambda s: re.sub(r"\s+", "", s)
+    got = squash(subprocess.run(["pdftotext", "-raw", str(pdf), "-"], capture_output=True, check=True).stdout.decode("utf-8"))
+    main = re.search(r"<main>(.*)</main>", text, re.S).group(1)
+    for tag, body in re.findall(r"<(h2|h3|p|span class=\"when\"|li)\b[^>]*>((?:(?!<(?:h3|p|div)\b).)*?)</(?:h2|h3|p|span|li)>", main, re.S):
+        want = html.unescape(re.sub(r"<[^>]+>", "", body))
+        if "vasili@valtas:" in want or want == "Download as PDF":
+            continue
+        assert squash(want) in got, f"the CV PDF is out of date, it lacks {want[:60]!r}. Run: node tests/cv_pdf.js"
+
+
 HIDES = re.compile(r"(?:^|[;{])(display:none|visibility:hidden|opacity:0|stroke-dashoffset:1)(?=[;}!]|$)")
 # Rules that may hide something without html.js, each for a stated reason. Keyed by (selector, enclosing at-rule).
 HIDING_ALLOWED = {
+    # The CV's name and email at the top of its printed copy; the page itself shows both elsewhere.
+    (".print-only", ""): "only for paper",
     # The "./" hint before a nav link: CSS-generated decoration, shown on hover; the link text itself is never hidden.
     ("nav.site .links a::before", ""): "hover-only decoration",
     # The theme toggle does nothing without theme.js, so it is shown only under html.theme-js (test_toggle_hidden_without_js).

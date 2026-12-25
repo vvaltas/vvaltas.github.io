@@ -15,7 +15,7 @@ The home page is thin: four short project cards and one line about the future. T
 ## Non-goals
 
 - No new pages, no build step, no new colors or fonts.
-- No CV PDF on the site for now (the only copy has a phone number).
+- No CV PDF on the site for now (the only copy has a phone number). *Superseded 2026-12-25: a PDF generated from the page, without the number, is at `/cv/vasili-valtas-cv.pdf`.*
 
 ## Anti-goals
 

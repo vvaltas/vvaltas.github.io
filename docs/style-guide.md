@@ -178,6 +178,7 @@ How it is built:
   It is a half-filled circle drawn in CSS (JetBrains Mono has no `◐`), `--mute` like the nav links, `--ink` on hover, and it turns half a turn (`--dial`) when the theme changes. `assets/js/theme.js` handles the click and keeps the name saying what a click will do ("Switch to light mode" / "Switch to dark mode", also shown as a tooltip). It uses the shared `:focus-visible` ring.
 - **No dead button.** The toggle is `display: none` unless `html.theme-js` is set. The `theme.js` tag's `onerror` removes that class again.
 - **Print.** Printing always uses the light page: browsers drop backgrounds, so dark-mode text would be pale on white paper. The `@media print` block also hides the toggle, the graph paper and the halo, stops all motion, and keeps the chart's bars on paper (`print-color-adjust: exact`).
+- **CV on paper.** The CV prints as a two-page letter-size document: `.cv` rules in the `@media print` block drop the prompts, nav and footer, and a `.print-only` letterhead adds the name and email. `cv/vasili-valtas-cv.pdf` is that same layout. After any CV edit run `node tests/cv_pdf.js`; `test_cv_pdf` fails if the PDF is out of date. It carries only what the page says, so no phone number.
 - **Browser color.** Two `<meta name="theme-color">` tags, one per `prefers-color-scheme`, each equal to that theme's `--bg`. After an explicit choice, both are set to the chosen theme's `--bg`: by the pre-paint script for a stored choice, and by `theme.js` on a click.
 
 ### Links in prose
