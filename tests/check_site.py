@@ -12,12 +12,15 @@ ROOT = Path(__file__).resolve().parent.parent
 SKIP_DIRS = {"docs", "tests", ".superpowers", ".git", ".claude"}
 
 
+REDIRECTS = {"valence/index.html"}  # bare forwarding pages, not site pages: see test_valence
+
+
 def published(pattern):
     """Files GitHub Pages will publish: skips excluded dirs and any path part starting with '_'."""
     out = []
     for p in sorted(ROOT.rglob(pattern)):
         parts = p.relative_to(ROOT).parts
-        if parts[0] in SKIP_DIRS or any(part.startswith("_") for part in parts):
+        if parts[0] in SKIP_DIRS or any(part.startswith("_") for part in parts) or "/".join(parts) in REDIRECTS:
             continue
         out.append(p)
     return out
@@ -333,7 +336,7 @@ HIDING_ALLOWED = {
     (".rows summary::-webkit-details-marker", ""): "replaced marker",
     # On phones the aria-hidden prompt drops "vasili@valtas:" so it fits on one line.
     (".prompt .who", "@media(max-width:48rem)"): "shorter decorative prompt",
-    ("nav.site .home span", "@media(max-width:23rem)"): "short home link on small phones",
+    ("nav.site .home span", "@media(max-width:26rem)"): "short home link on small phones",
 }
 
 
@@ -461,7 +464,8 @@ def test_cards():
 PAGES = {"https://valtas.dev/": "index.html",
          "https://valtas.dev/cv/": "cv/index.html",
          "https://valtas.dev/results/support-not-curvature/": "results/support-not-curvature/index.html",
-         "https://valtas.dev/reviews/gallium-oxide/": "reviews/gallium-oxide/index.html"}
+         "https://valtas.dev/reviews/gallium-oxide/": "reviews/gallium-oxide/index.html",
+         "https://valtas.dev/tools/": "tools/index.html"}
 
 
 def ids_of(rel):
@@ -486,6 +490,15 @@ def test_applying_stated():
     for rel in ("index.html", "cv/index.html"):
         text = (ROOT / rel).read_text(encoding="utf-8")
         assert "applying to PhD programs for fall 2027" in text.replace("Applying", "applying"), f"{rel}: say he is applying"
+
+
+def test_valence():
+    """The game is a separate repository served at /Valence/. Home, the tools page and lowercase /valence all lead to it."""
+    for rel in ("index.html", "tools/index.html", "404.html"):
+        assert any(t == "a" and a.get("href") == "/Valence/" for t, a in page(ROOT / rel).tags), f"{rel} should link /Valence/"
+    tags = page(ROOT / "valence/index.html").tags
+    assert any(a.get("http-equiv") == "refresh" and a.get("content") == "0; url=/Valence/" for t, a in tags), "/valence must forward"
+    assert not third_party_urls((ROOT / "valence/index.html").read_text(encoding="utf-8"), "html"), "/valence loads from elsewhere"
 
 
 def test_cv_page():
@@ -609,11 +622,11 @@ def test_prompt_command_kept_together():
 
 
 def test_short_home_only_on_small_phones():
-    """~/valtas.dev fits at 375-390px; only shorten it below that."""
+    """With four nav links ~/valtas.dev fits from 417px; only shorten it below that."""
     ctxs = [ctx for sel, d, ctx in css_rules() if sel == "nav.site .home span" and "display:none" in d]
     assert ctxs, "no rule shortens the home link"
     rem = float(re.search(r"max-width:\s*([\d.]+)rem", ctxs[0]).group(1))
-    assert rem * 16 < 375, f"home link shortens below {rem * 16:.0f}px, should be under 375px"
+    assert rem * 16 <= 416, f"home link shortens below {rem * 16:.0f}px, should be 416px at most"
 
 
 # ---------------- review fixes ----------------
@@ -797,7 +810,7 @@ def nav_links(path):
 def test_nav_same_everywhere():
     """Every page, including the tool template, shows the home page's nav links."""
     home = nav_links(ROOT / "index.html")
-    for rel in ("404.html", "tools/_template/index.html", "cv/index.html", "results/support-not-curvature/index.html",
+    for rel in ("404.html", "tools/index.html", "tools/_template/index.html", "cv/index.html", "results/support-not-curvature/index.html",
                 "reviews/gallium-oxide/index.html"):
         assert nav_links(ROOT / rel) == home, f"{rel} nav {nav_links(ROOT / rel)} differs from home {home}"
 

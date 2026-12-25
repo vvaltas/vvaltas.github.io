@@ -174,7 +174,7 @@ h2.title{font-size:1.75rem;font-family:var(--sans)}
 .card{position:relative;display:block;padding:1.4rem 1.5rem;background:var(--card-bg);border:1px solid var(--line);border-radius:10px;
   transition:transform .25s var(--ease),border-color .25s,box-shadow .25s}
 .card .tag{font:600 .75rem var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mint)}
-.card h3{font-size:1.125rem;line-height:1.35;margin:.35rem 0;font-weight:700;color:var(--ink);overflow-wrap:anywhere}
+.card h3,.card .name{font-size:1.125rem;line-height:1.35;margin:.35rem 0;font-weight:700;color:var(--ink);overflow-wrap:anywhere}
 .card p{color:var(--soft);font-size:.95rem;line-height:1.5}
 .card p+p{margin-top:.5rem}
 .card .meta{font:400 .8rem/1.5 var(--mono);color:var(--mute);margin-top:.9rem}
@@ -200,6 +200,7 @@ h2.title{font-size:1.75rem;font-family:var(--sans)}
 
 /* ---------- 404: every page, as links ---------- */
 .prompt.ls{margin-top:2.5rem}
+.grid.tools{margin-top:2rem}
 .places{list-style:none;padding:0;display:grid;gap:.25rem;justify-items:start}
 .places a{display:block;padding:.3rem 0;color:var(--mint)}
 
@@ -347,8 +348,13 @@ button.primary{font:600 .95rem var(--mono);color:var(--bg);background:var(--mint
   .stage{height:20rem}
   .theme-js:not(.no-catalyst) .catalyst,.theme-js:not(.no-catalyst) .catalyst.wide{min-height:32rem}
 }
-@media (max-width:23rem){
+@media (max-width:26rem){
   nav.site .home span{display:none}
+}
+@media (max-width:22rem){
+  nav.site{gap:.5rem}
+  nav.site .links a{margin-left:.55rem}
+  nav.site .theme{margin-left:.2rem}
 }
 
 /* ---------- high-contrast mode: the browser drops backgrounds, so the marks take its own colors ---------- */

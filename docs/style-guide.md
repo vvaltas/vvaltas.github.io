@@ -81,12 +81,12 @@ Write in sentence case. Prompts and nav are lowercase, like real shell commands.
 - Card grid: 2 columns, 1rem gap.
 - **Breakpoints:**
   - `48rem`: one column everywhere. The catalyst sits under the text, and prompts shorten to `~$`.
-  - `23rem` (368px): the home link shortens to `~/` so the nav fits on one line.
+  - `26rem` (416px): the home link shortens to `~/` so the nav fits on one line. Below `22rem` (352px) the links also sit closer together.
 
 ## Components
 
 ### Nav
-`~/valtas.dev` on the left goes to the home page; it carries `aria-label="valtas.dev home"` because it shortens to `~/` on small phones. Links on the right: `projects`, `cv`, `contact`. `cv` goes to `/cv/`. On the home page `projects` and `contact` are `#projects` and `#contact`; on every other page they are `/#projects` and `/#contact`. On hover a link turns `--ink`, and a mint `./` fades in before it. There's a 1px `--line` rule under the nav. The current page's link carries `aria-current="page"`: `--ink` with a mint underline. The same nav appears on every page; on tool pages the home link still reads `~/valtas.dev`.
+`~/valtas.dev` on the left goes to the home page; it carries `aria-label="valtas.dev home"` because it shortens to `~/` on small phones. Links on the right: `projects`, `tools`, `cv`, `contact`. `tools` goes to `/tools/` and `cv` to `/cv/`. On the home page `projects` and `contact` are `#projects` and `#contact`; on every other page they are `/#projects` and `/#contact`. On hover a link turns `--ink`, and a mint `./` fades in before it. There's a 1px `--line` rule under the nav. The current page's link carries `aria-current="page"`: `--ink` with a mint underline. The same nav appears on every page; on tool pages the home link still reads `~/valtas.dev`.
 
 ### Prompt heading
 ```html
@@ -113,7 +113,7 @@ Write in sentence case. Prompts and nav are lowercase, like real shell commands.
 - **Static card (`.card.static`):** a card that holds a form or a result rather than pointing somewhere, such as a tool's input card. It looks like a card at rest but has no hover effect: no lift, no glow, no mint border.
 
 ### Project rows (`.rows`)
-The projects below the three featured cards, set like an `ls -l` listing. Each is a native `<details>`: the `summary` holds a mono file name (`aria-hidden`), an `h3`, a one-line `.sum` that says in plain words what the project is, a `.when` date and a mint `+` that becomes `−` when open. The body (`.more`) carries the full text and metadata. It works without JavaScript. On phones the file name sits above the title.
+The projects below the featured cards, set like an `ls -l` listing. Each is a native `<details>`: the `summary` holds a mono file name (`aria-hidden`), an `h3`, a one-line `.sum` that says in plain words what the project is, a `.when` date and a mint `+` that becomes `−` when open. The body (`.more`) carries the full text and metadata. It works without JavaScript. On phones the file name sits above the title.
 
 ### 3D catalyst (`[data-catalyst]`, home and results pages)
 `assets/js/catalyst.js` fills the element with a canvas, a slider, view buttons and a readout. A page that uses it loads the script with `defer` and an `onerror` that adds `html.no-catalyst`. `data-more` adds a link to the write-up; `.wide` puts the controls beside the picture.
@@ -237,7 +237,9 @@ assets/js/catalyst.js    the 3D catalyst (home and results pages)
 assets/js/theme.js       the light/dark toggle (the OS default needs no JS)
 assets/fonts/            schibsted-grotesk.woff2, jetbrains-mono-*.woff2 (+ OFL license files)
 assets/og.png            1200×630 share preview image
+tools/index.html         the tools page: one card per tool
 tools/<name>/index.html  one folder per tool
+valence/index.html       forwards /valence to /Valence/, which the separate Valence repository serves
 CNAME                    valtas.dev
 ```
 
@@ -257,5 +259,5 @@ They copy the home page's `<head>`: their own title (`<Name> · Vasili Valtas`),
 1. Copy `tools/_template/index.html` to `tools/<name>/index.html`. Use a lowercase, hyphenated name; it becomes the URL `valtas.dev/tools/<name>`.
 2. Set the `<title>`, the description, and the prompt (`vasili@valtas:~$ ./<name>`).
 3. Build the tool from the form and card components above.
-4. On the home page, add a card to the projects grid with the tag `tool` and a link to the tool, and list it on the 404 page. When the first tool exists, add its card; there is no placeholder card to remove.
+4. Add a card for it to `tools/index.html` and to the home page's projects grid, with the tag `tool` (or `game`) and a link to the tool, and list it on the 404 page.
 5. Add the tool's URL to `sitemap.xml` (with today's date as `lastmod`), and update the home page's `lastmod` too.
